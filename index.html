@@ -3,110 +3,298 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport"
-        content="width=device-width, initial-scale=1.0">
-  <title>Computational Physics Portfolio</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Computational Physics Portfolio — Northeastern University">
+  <title>Computational Physics | Portfolio</title>
 
   <style>
+    :root {
+      --bg: #0b1220;
+      --surface: #172338;
+      --border: #30415a;
+      --text: #f1f5f9;
+      --muted: #a7b8cc;
+      --accent: #67e8f9;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
     body {
-      font-family: Arial, sans-serif;
-      background: #101827;
-      color: white;
       margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont,
+                   "Segoe UI", sans-serif;
       line-height: 1.7;
     }
 
-    header {
-      text-align: center;
-      padding: 80px 20px;
-      background: #1e293b;
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      max-width: 1150px;
+      margin: auto;
+      padding: 0 24px;
     }
 
-    h1 { font-size: 42px; }
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px 0;
+      border-bottom: 1px solid var(--border);
+    }
 
-    main {
-      max-width: 1000px;
-      margin: auto;
-      padding: 40px 20px;
+    .logo {
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: var(--accent);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 28px;
+      color: var(--muted);
+    }
+
+    .nav-links a:hover { color: var(--accent); }
+
+    .hero {
+      padding: 110px 0 95px;
+      max-width: 850px;
+    }
+
+    .eyebrow {
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-size: clamp(42px, 7vw, 76px);
+      line-height: 1.1;
+      letter-spacing: -2px;
+      margin: 20px 0 28px;
+    }
+
+    .hero p {
+      font-size: 19px;
+      color: var(--muted);
+      max-width: 700px;
+    }
+
+    .button {
+      display: inline-block;
+      margin-top: 25px;
+      padding: 13px 25px;
+      background: var(--accent);
+      color: #0b1220;
+      border-radius: 8px;
+      font-weight: 700;
+      transition: transform .2s;
+    }
+
+    .button:hover { transform: translateY(-3px); }
+
+    section { padding: 55px 0; }
+
+    h2 {
+      font-size: 32px;
+      letter-spacing: -1px;
+      margin-bottom: 12px;
+    }
+
+    .section-description {
+      color: var(--muted);
+      margin-bottom: 35px;
     }
 
     .projects {
       display: grid;
-      grid-template-columns:
-        repeat(auto-fit, minmax(250px, 1fr));
-      gap: 20px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
     }
 
     .card {
-      background: #1e293b;
-      padding: 25px;
-      border-radius: 12px;
-      border: 1px solid #334155;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      transition: transform .25s, border-color .25s;
     }
 
-    .card h3 { color: #7dd3fc; }
+    .card:hover {
+      transform: translateY(-7px);
+      border-color: var(--accent);
+    }
+
+    .visual {
+      height: 190px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background:
+        radial-gradient(circle at 50% 50%,
+          #24516b, #111e32 70%);
+      color: var(--accent);
+      font-size: 65px;
+      font-weight: 300;
+    }
+
+    .card-content { padding: 25px; }
+
+    .tag {
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .card h3 {
+      font-size: 23px;
+      line-height: 1.3;
+      margin: 12px 0;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .status {
+      display: inline-block;
+      margin-top: 15px;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 13px;
+    }
+
+    .about {
+      color: var(--muted);
+      max-width: 750px;
+    }
 
     footer {
+      margin-top: 70px;
+      padding: 30px 0;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
       text-align: center;
-      padding: 30px;
-      color: #94a3b8;
+      font-size: 13px;
+    }
+
+    @media (max-width: 800px) {
+      .projects { grid-template-columns: 1fr; }
+      .hero { padding: 75px 0; }
+      .nav-links { gap: 15px; font-size: 13px; }
+      .visual { height: 160px; }
     }
   </style>
 </head>
 
 <body>
-  <header>
-    <h1>Computational Physics Portfolio</h1>
-    <p>Master of Science in Physics</p>
-    <p>Northeastern University | Fall 2026</p>
-  </header>
+  <div class="container">
 
-  <main>
-    <h2>About This Portfolio</h2>
-    <p>
-      This portfolio presents three projects
-      exploring nonlinear dynamics, stochastic
-      processes, and statistical physics through
-      numerical simulations and visualizations.
-    </p>
+    <nav>
+      <a class="logo" href="index.html">PHYSICS / PORTFOLIO</a>
+      <div class="nav-links">
+        <a href="#projects">Projects</a>
+        <a href="#about">About</a>
+      </div>
+    </nav>
 
-    <h2>Projects</h2>
-
-    <div class="projects">
-
-      <div class="card">
-        <h3>01. Modified Logistic Map</h3>
-        <p>
-          Chaos, bifurcations, and
-          Lyapunov exponents.
-        </p>
-        <p>In progress</p>
+    <header class="hero">
+      <div class="eyebrow">
+        Northeastern University · Fall 2026
       </div>
 
-      <div class="card">
-        <h3>02. Kramers Escape Problem</h3>
-        <p>
-          Brownian motion, Langevin dynamics,
-          and escape rates.
-        </p>
-        <p>In progress</p>
+      <h1>Exploring Physics<br>Through Computation.</h1>
+
+      <p>
+        A collection of computational physics projects
+        investigating nonlinear dynamics, stochastic
+        processes, and statistical mechanics through
+        numerical simulations and scientific visualization.
+      </p>
+
+      <a class="button" href="#projects">Explore Projects ↓</a>
+    </header>
+
+    <section id="projects">
+      <div class="eyebrow">Selected Work</div>
+      <h2>Computational Projects</h2>
+      <p class="section-description">
+        Three investigations connecting physical theory,
+        numerical methods, and computational experiments.
+      </p>
+
+      <div class="projects">
+
+        <article class="card">
+          <div class="visual">λ</div>
+          <div class="card-content">
+            <div class="tag">01 / NONLINEAR DYNAMICS</div>
+            <h3>Modified Logistic Map</h3>
+            <p>
+              Exploring chaos, bifurcation structures,
+              and Lyapunov exponents in a modified
+              nonlinear dynamical system.
+            </p>
+            <span class="status">Project page coming soon</span>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="visual">∿</div>
+          <div class="card-content">
+            <div class="tag">02 / STOCHASTIC PHYSICS</div>
+            <h3>Thermally Activated Escape</h3>
+            <p>
+              Investigating Brownian motion, Langevin
+              dynamics, first-passage times, and
+              Kramers escape theory.
+            </p>
+            <span class="status">Project page coming soon</span>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="visual">↑↓</div>
+          <div class="card-content">
+            <div class="tag">03 / STATISTICAL MECHANICS</div>
+            <h3>3D Ising Model</h3>
+            <p>
+              Studying magnetic behavior, metastability,
+              and phase transitions through Monte Carlo
+              simulations.
+            </p>
+            <span class="status">Project page coming soon</span>
+          </div>
+        </article>
+
       </div>
+    </section>
 
-      <div class="card">
-        <h3>03. 3D Ising Model</h3>
-        <p>
-          Magnetic hysteresis,
-          metastability, and Monte Carlo
-          simulations.
-        </p>
-        <p>In progress</p>
-      </div>
+    <section id="about">
+      <div class="eyebrow">About</div>
+      <h2>About This Portfolio</h2>
+      <p class="about">
+        Developed as part of graduate-level Computational
+        Physics coursework at Northeastern University.
+        Each project combines a physical research question,
+        numerical modeling, data visualization, and
+        interpretation of computational results.
+      </p>
+    </section>
 
-    </div>
-  </main>
+    <footer>
+      Computational Physics Portfolio · Northeastern University · 2026
+    </footer>
 
-  <footer>
-    Computational Physics | 2026
-  </footer>
+  </div>
 </body>
 </html>
+

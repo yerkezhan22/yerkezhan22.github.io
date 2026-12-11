@@ -983,6 +983,89 @@ footer {
 </section>
 
 <section id="discussion">
+
+
+<h3>Experiment B — Reinforcement Learning vs Classical Control</h3>
+
+<p>
+A Proximal Policy Optimization (PPO) agent was trained for
+100,000 environment steps to control a three-dimensional
+underwater robot in a time-dependent ocean current field.
+Its performance was evaluated against a proportional-derivative
+(PD) controller and an uncontrolled baseline.
+</p>
+
+<p>
+Eight held-out current configurations were used to assess
+generalization beyond the training distribution. All
+controllers were evaluated using the same physical integration
+step and control update interval.
+</p>
+
+<h3>Navigation Success Rate</h3>
+<img src="success_rate.png" class="research-image"
+     alt="Navigation success rates for PD, PPO and uncontrolled drift">
+
+<h3>Final Distance to Target</h3>
+<img src="final_distance.png" class="research-image"
+     alt="Mean final distance for three navigation strategies">
+
+<h3>Control Effort</h3>
+<img src="control_effort.png" class="research-image"
+     alt="Integrated squared thrust comparison">
+
+<h3>Three-Dimensional Navigation Trajectories</h3>
+<img src="trajectories_3d.png" class="research-image"
+     alt="3D trajectories of uncontrolled, PD and PPO controllers">
+
+<h3>Quantitative Results</h3>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Performance Metric</th>
+<th>Uncontrolled</th>
+<th>PD</th>
+<th>PPO</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Success Rate</td>
+<td>0%</td>
+<td>87.5%</td>
+<td>12.5%</td>
+</tr>
+<tr>
+<td>Mean Arrival Time (successful runs)</td>
+<td>—</td>
+<td>43.97 s</td>
+<td>59.35 s</td>
+</tr>
+<tr>
+<td>Mean Final Distance</td>
+<td>51.09 m</td>
+<td>1.12 m</td>
+<td>4.61 m</td>
+</tr>
+<tr>
+<td>Mean Control Effort</td>
+<td>0 N²·s</td>
+<td>816.41 N²·s</td>
+<td>1239.20 N²·s</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<p class="small">
+Arrival times are averaged over successful trials only.
+Control effort is defined as the time integral of squared
+thrust magnitude. The evaluation consists of eight held-out
+current configurations per controller.
+</p>
+
   <h2>09. Discussion & Limitations</h2>
 
   <p>

@@ -925,22 +925,28 @@ footer {
 <h3>Interpretation of the Baseline Experiment</h3>
 
 <p>
-  The uncontrolled and PD-controlled vehicles begin
-  from the same initial position and experience the
-  same prescribed ocean-current field. Their
-  trajectories differ because the PD controller
-  applies corrective thrust toward the target,
-  whereas the uncontrolled vehicle moves only
-  in response to fluid-relative drag.
+  In this baseline simulation, the uncontrolled vehicle
+  did not reach the target and remained 47.03 m away
+  at the end of the 150-second simulation. The
+  PD-controlled vehicle reached the target region
+  after 41.60 seconds. Arrival was defined as coming
+  within 1 m of the target.
 </p>
 
 <p>
-  The distance-versus-time plot provides a direct
-  measure of navigation progress. The control-effort
-  plot quantifies the accumulated squared thrust
-  needed to produce the controlled trajectory.
-  These quantities establish a baseline for later
-  comparison with reinforcement learning.
+  The PD controller used an integrated squared thrust
+  of 653.88 N²·s. This quantity represents control
+  effort rather than battery energy. These results
+  show that, under the chosen initial conditions and
+  prescribed current field, feedback control guided
+  the vehicle toward the target.
+</p>
+
+<p class="small">
+  The uncontrolled vehicle was simulated for 150 seconds,
+  while the PD simulation stopped upon reaching the
+  target region. The reported final distances therefore
+  correspond to different times.
 </p>
 
   <h3>RL vs Conventional Control</h3>
@@ -948,10 +954,27 @@ footer {
     Controller comparison and trajectory analysis
   </div>
 
-  <h3>Robustness to Ocean Currents</h3>
-  <div class="placeholder">
-    Current-strength experiments and performance metrics
-  </div>
+  <h3>Experiment C — Effect of Current Strength</h3>
+
+<p>
+  The PD controller is tested under five current
+  strengths, from no current to twice the reference
+  strength. All other simulation parameters and
+  initial conditions remain unchanged.
+</p>
+
+<div class="panel">
+  <h3>Current Strength Comparison</h3>
+
+  <div id="current-strength-summary"></div>
+
+  <p class="small">
+    Arrival means the vehicle came within 1 m of the
+    target. Simulations stop at arrival or after
+    150 seconds. Integrated squared thrust is a
+    measure of control effort, not battery energy.
+  </p>
+</div>
 
   <p class="small">
     Results will be reported after the simulations
@@ -1171,16 +1194,16 @@ updateOceanPlot();
 
   const norm = v => Math.hypot(...v);
 
-  function current(p, t) {
+  function current(p, t, strength = 1) {
     const [x, y, z] = p;
-    return [
-      0.6 * Math.sin(y / 12 + 0.1 * t),
-      0.4 * Math.cos(x / 15),
-      0.1 * Math.sin(z / 8)
+      return [
+      strength * 0.6 * Math.sin(y / 12 + 0.1 * t),
+      strength * 0.4 * Math.cos(x / 15),
+      strength * 0.1 * Math.sin(z / 8)
     ];
   }
 
-  function simulate(controlled) {
+  function simulate(controlled, strength = 1) {
     let p = [...start];
     let v = [0, 0, 0];
     const path = [[...p]];
@@ -1203,7 +1226,7 @@ let arrivalTime = null;
         }
       }
 
-      const u = current(p, t);
+      const u = current(p, t, strength);
       const acceleration = force.map(
         (f, i) => (f - drag * (v[i] - u[i])) / mass
       );
@@ -1388,6 +1411,45 @@ document.getElementById("baseline-summary").innerHTML = `
         displaylogo: false
       }
     );
+  }
+    const strengthSummary =
+    document.getElementById("current-strength-summary");
+
+  if (strengthSummary) {
+    const strengths = [0, 0.5, 1, 1.5, 2];
+
+    const rows = strengths.map(strength => {
+      const result = simulate(true, strength);
+      const finalDistance =
+        result.distances[result.distances.length - 1];
+
+      const arrival = result.arrivalTime === null
+        ? "Not reached"
+        : result.arrivalTime.toFixed(2) + " s";
+
+      return `
+        <tr>
+          <td>${Math.round(strength * 100)}%</td>
+          <td>${arrival}</td>
+          <td>${finalDistance.toFixed(2)} m</td>
+          <td>${result.effort.toFixed(2)} N²·s</td>
+        </tr>
+      `;
+    }).join("");
+
+    strengthSummary.innerHTML = `
+      <div class="table-wrap">
+        <table>
+          <tr>
+            <th>Current strength</th>
+            <th>Arrival time</th>
+            <th>Final distance</th>
+            <th>Control effort</th>
+          </tr>
+          ${rows}
+        </table>
+      </div>
+    `;
   }
 })();
 </script>

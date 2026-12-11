@@ -949,12 +949,7 @@ footer {
   correspond to different times.
 </p>
 
-  <h3>RL vs Conventional Control</h3>
-  <div class="placeholder">
-    Controller comparison and trajectory analysis
-  </div>
-
-  <h3>Experiment C — Effect of Current Strength</h3>
+<h3>Experiment A2 — Sensitivity to Ocean Current Strength</h3>
 
 <p>
   The PD controller is tested under five current
@@ -985,49 +980,83 @@ footer {
 <section id="discussion">
 
 
+
+<!-- EXPERIMENT B -->
 <h3>Experiment B — Reinforcement Learning vs Classical Control</h3>
 
 <p>
-A Proximal Policy Optimization (PPO) agent was trained for
-100,000 environment steps to control a three-dimensional
-underwater robot in a time-dependent ocean current field.
-Its performance was evaluated against a proportional-derivative
-(PD) controller and an uncontrolled baseline.
+A reinforcement learning agent was trained using Proximal
+Policy Optimization (PPO) for 100,000 environment steps.
+The agent learned to control three-dimensional thrust in a
+dynamic ocean current field.
 </p>
 
 <p>
-Eight held-out current configurations were used to assess
-generalization beyond the training distribution. All
-controllers were evaluated using the same physical integration
-step and control update interval.
+We compared three navigation strategies: uncontrolled drift,
+a classical proportional-derivative (PD) controller, and the
+initial PPO policy. Eight held-out ocean current configurations
+were used for evaluation. Each controller was tested under
+identical physical conditions and control update intervals.
 </p>
 
 <h3>Navigation Success Rate</h3>
-<img src="success_rate.png" class="research-image"
-     alt="Navigation success rates for PD, PPO and uncontrolled drift">
+<p>
+The PD controller successfully reached the target in seven
+of eight trials (87.5%), whereas the initial PPO policy
+succeeded in only one trial (12.5%). The uncontrolled
+vehicle failed to reach the target in all eight trials.
+</p>
+
+<img src="success_rate.png"
+     class="research-image"
+     alt="Navigation success rate comparison">
 
 <h3>Final Distance to Target</h3>
-<img src="final_distance.png" class="research-image"
-     alt="Mean final distance for three navigation strategies">
+<p>
+The uncontrolled vehicle remained approximately 51.09 m
+from the target at the end of each simulation on average.
+PD control reduced the mean final distance to 1.12 m,
+while the initial PPO policy achieved 4.61 m.
+</p>
+
+<img src="final_distance.png"
+     class="research-image"
+     alt="Final distance to target comparison">
 
 <h3>Control Effort</h3>
-<img src="control_effort.png" class="research-image"
+<p>
+Control effort was quantified by the time integral of
+squared thrust magnitude. The initial PPO controller
+required greater average control effort than PD despite
+its lower navigation success rate.
+</p>
+
+<img src="control_effort.png"
+     class="research-image"
      alt="Integrated squared thrust comparison">
 
 <h3>Three-Dimensional Navigation Trajectories</h3>
-<img src="trajectories_3d.png" class="research-image"
-     alt="3D trajectories of uncontrolled, PD and PPO controllers">
+<p>
+The trajectories below illustrate the behavior of all
+three navigation strategies under one held-out current
+configuration. This representative example complements
+the aggregate statistics across eight test conditions.
+</p>
 
-<h3>Quantitative Results</h3>
+<img src="trajectories_3d.png"
+     class="research-image"
+     alt="3D underwater robot navigation trajectories">
+
+<h3>Experiment B — Quantitative Results</h3>
 
 <div class="table-wrap">
 <table>
 <thead>
 <tr>
-<th>Performance Metric</th>
+<th>Metric</th>
 <th>Uncontrolled</th>
 <th>PD</th>
-<th>PPO</th>
+<th>Initial PPO</th>
 </tr>
 </thead>
 <tbody>
@@ -1038,7 +1067,7 @@ step and control update interval.
 <td>12.5%</td>
 </tr>
 <tr>
-<td>Mean Arrival Time (successful runs)</td>
+<td>Mean Arrival Time</td>
 <td>—</td>
 <td>43.97 s</td>
 <td>59.35 s</td>
@@ -1060,48 +1089,210 @@ step and control update interval.
 </div>
 
 <p class="small">
-Arrival times are averaged over successful trials only.
-Control effort is defined as the time integral of squared
-thrust magnitude. The evaluation consists of eight held-out
-current configurations per controller.
+Mean arrival time is calculated over successful trials
+only. Control effort is measured in N²·s.
+</p>
+
+
+<!-- EXPERIMENT C -->
+<h3>Experiment C — PPO Fine-Tuning and Generalization</h3>
+
+<p>
+The initial PPO policy showed limited generalization to
+unseen ocean currents. To investigate whether additional
+training could improve performance, we continued PPO
+training for another 100,000 environment steps, reaching
+200,000 total steps.
+</p>
+
+<p>
+The fine-tuned agent was evaluated on the same eight
+held-out current configurations used in Experiment B.
+Its success rate increased from 12.5% to 100%, and its
+mean successful arrival time decreased from 59.35 s
+to 31.14 s.
+</p>
+
+<img src="ppo_finetuning_comparison.png"
+     class="research-image"
+     alt="PPO fine-tuning comparison">
+
+<h3>Experiment C — Quantitative Results</h3>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th>Initial PPO</th>
+<th>Fine-Tuned PPO</th>
+<th>PD</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Training Steps</td>
+<td>100,000</td>
+<td>200,000</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Success Rate</td>
+<td>12.5%</td>
+<td>100%</td>
+<td>87.5%</td>
+</tr>
+<tr>
+<td>Mean Arrival Time</td>
+<td>59.35 s</td>
+<td>31.14 s</td>
+<td>43.97 s</td>
+</tr>
+<tr>
+<td>Mean Final Distance</td>
+<td>4.61 m</td>
+<td>0.97 m</td>
+<td>1.12 m</td>
+</tr>
+<tr>
+<td>Mean Control Effort</td>
+<td>1239.20 N²·s</td>
+<td>1439.58 N²·s</td>
+<td>816.41 N²·s</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+<p>
+These findings reveal a trade-off between navigation
+performance and control effort. Fine-tuning substantially
+improved PPO reliability and speed, but increased its
+integrated squared thrust.
+</p>
+
+<p class="small">
+Results are based on eight held-out current configurations
+and one PPO training run. Arrival times include successful
+trials only. The findings should not be interpreted as
+evidence of universal superiority across all ocean conditions.
 </p>
 
   <h2>09. Discussion & Limitations</h2>
 
-  <p>
-    The final analysis will assess whether
-    the learning-based controller improves
-    navigation accuracy or control efficiency
-    relative to the conventional baseline.
-  </p>
+  
+<h3>Interpretation of the Results</h3>
 
-  <p>
-    Particular attention will be given to
-    the effects of environmental disturbances,
-    sensitivity to numerical parameters,
-    and generalization beyond training conditions.
-  </p>
+<p>
+The experiments demonstrate how classical feedback control
+and reinforcement learning respond differently to
+time-dependent environmental disturbances.
+</p>
 
-  <p>
-    Interpretation will be limited to the
-    reduced-order vehicle model and synthetic
-    ocean-current environment. Results will
-    not be presented as validated performance
-    in real ocean conditions.
-  </p>
+<p>
+In Experiment B, the PD controller outperformed the
+initial PPO policy, achieving an 87.5% success rate
+compared with 12.5%. This suggests that the initial
+100,000-step training budget was insufficient to produce
+a robust policy for the selected unseen current conditions.
+</p>
+
+<p>
+Experiment C revealed a substantial improvement after
+an additional 100,000 training steps. The fine-tuned PPO
+policy achieved 100% success across the eight evaluation
+scenarios and reduced mean successful arrival time
+to 31.14 s, compared with 43.97 s for PD.
+</p>
+
+<h3>Navigation Performance vs Control Effort</h3>
+
+<p>
+The improved navigation performance came at a cost.
+Fine-tuned PPO required 1439.58 N²·s of average integrated
+squared thrust, compared with 816.41 N²·s for PD.
+Thus, the learned policy was faster on the evaluated
+scenarios but less economical according to the selected
+control-effort metric.
+</p>
+
+<p>
+This difference illustrates an important control-design
+trade-off: maximizing navigation success and minimizing
+arrival time do not necessarily minimize control effort.
+The reward function, training duration, and physical
+constraints all influence the behavior learned by PPO.
+</p>
+
+<h3>Limitations and Future Work</h3>
+
+<p>
+Several limitations should be considered. The experiments
+used a simplified point-mass robot model with linear drag,
+a synthetic ocean current field, eight held-out test
+conditions, and a single PPO training seed. These results
+therefore provide a controlled computational comparison,
+rather than a validated prediction of real underwater
+vehicle performance.
+</p>
+
+<p>
+Future investigations could evaluate multiple training
+seeds, larger test sets, stochastic disturbances, sensor
+noise, obstacles, and more realistic hydrodynamic forces.
+A systematic reward-function study could also examine
+whether PPO can retain its navigation performance while
+reducing control effort.
+</p>
+
 </section>
 
 <section id="conclusion">
   <h2>10. Conclusions</h2>
 
-  <p>
-    The conclusions will be developed from
-    the measured numerical results.
-    They will summarize the performance
-    of the learned controller, its comparison
-    with conventional feedback control,
-    and the physical limitations of the model.
-  </p>
+  
+<p>
+This project developed and evaluated a computational
+framework for autonomous underwater robot navigation
+in three-dimensional, time-dependent ocean currents.
+The framework combined numerical integration of robot
+dynamics, classical feedback control, and reinforcement
+learning using Proximal Policy Optimization.
+</p>
+
+<p>
+The initial experiments showed that classical PD control
+provided reliable navigation, while the PPO agent trained
+for 100,000 steps generalized poorly to unseen currents.
+After extending training to 200,000 total steps, PPO
+successfully reached the target in all eight held-out
+test configurations.
+</p>
+
+<p>
+The fine-tuned PPO policy achieved a mean successful
+arrival time of 31.14 s, compared with 43.97 s for PD.
+However, this improvement was accompanied by higher
+control effort: 1439.58 N²·s for PPO versus 816.41 N²·s
+for PD.
+</p>
+
+<p>
+The central finding is that additional reinforcement
+learning training can substantially improve navigation
+performance in the simulated environment, while creating
+a measurable trade-off between speed, reliability, and
+control effort.
+</p>
+
+<p>
+Overall, the project demonstrates a reproducible
+computational approach to comparing learning-based and
+classical control strategies. The results motivate further
+investigation of reward design, robustness, and
+energy-aware autonomous navigation.
+</p>
+
 </section>
 
 <footer>

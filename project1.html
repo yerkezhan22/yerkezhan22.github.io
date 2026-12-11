@@ -238,160 +238,6 @@ footer {
 </style>
 </head>
 
-  
-<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
-
-<script>
-const currentPlot = document.getElementById("current-plot");
-const timeSlider = document.getElementById("current-time");
-const strengthSlider = document.getElementById("current-strength");
-
-function oceanVelocity(x, y, z, t, strength) {
-  return [
-    strength * 0.6 * Math.sin(y / 12 + 0.1 * t),
-    strength * 0.4 * Math.cos(x / 15),
-    strength * 0.1 * Math.sin(z / 8)
-  ];
-}
-
-// Sample the velocity field on a regular 3D grid.
-const gridPoints = [];
-
-for (const x of [0, 10, 20, 30, 40]) {
-  for (const y of [0, 10, 20, 30]) {
-    for (const z of [-20, -15, -10, -5]) {
-      gridPoints.push([x, y, z]);
-    }
-  }
-}
-
-function makeCurrentTraces(t, strength) {
-  const xs = [];
-  const ys = [];
-  const zs = [];
-
-  const tipX = [];
-  const tipY = [];
-  const tipZ = [];
-
-  const magnitudes = [];
-
-  // Arrow length in displayed spatial coordinates.
-  const arrowScale = 6;
-
-  for (const [x, y, z] of gridPoints) {
-    const [u, v, w] =
-      oceanVelocity(x, y, z, t, strength);
-
-    const length = Math.hypot(u, v, w);
-    magnitudes.push(length);
-
-    // Each arrow shaft is an independent line segment.
-    xs.push(x, x + arrowScale * u, null);
-    ys.push(y, y + arrowScale * v, null);
-    zs.push(z, z + arrowScale * w, null);
-
-    tipX.push(x + arrowScale * u);
-    tipY.push(y + arrowScale * v);
-    tipZ.push(z + arrowScale * w);
-  }
-
-  const shafts = {
-    type: "scatter3d",
-    mode: "lines",
-    x: xs,
-    y: ys,
-    z: zs,
-    line: {
-      color: "#67e8f9",
-      width: 4
-    },
-    hoverinfo: "skip",
-    name: "Current vectors"
-  };
-
-  const tips = {
-    type: "scatter3d",
-    mode: "markers",
-    x: tipX,
-    y: tipY,
-    z: tipZ,
-    marker: {
-      size: 3,
-      color: magnitudes,
-      colorscale: "Viridis",
-      cmin: 0,
-      cmax: 1.5,
-      showscale: true,
-      colorbar: {
-        title: "Speed (m/s)",
-        tickfont: { color: "#f1f5f9" },
-        titlefont: { color: "#f1f5f9" }
-      }
-    },
-    text: magnitudes.map(
-      m => "Current speed: " + m.toFixed(3) + " m/s"
-    ),
-    hovertemplate: "%{text}<extra></extra>",
-    name: "Velocity magnitude"
-  };
-
-  return [shafts, tips];
-}
-
-const oceanLayout = {
-  paper_bgcolor: "#172338",
-  font: { color: "#f1f5f9" },
-  margin: { l: 0, r: 0, t: 15, b: 0 },
-  showlegend: false,
-  uirevision: "ocean-camera",
-  scene: {
-    bgcolor: "#172338",
-    aspectmode: "manual",
-    aspectratio: { x: 1.3, y: 1, z: 0.65 },
-    xaxis: {
-      title: "X (m)",
-      range: [-5, 50],
-      gridcolor: "#30415a"
-    },
-    yaxis: {
-      title: "Y (m)",
-      range: [-5, 40],
-      gridcolor: "#30415a"
-    },
-    zaxis: {
-      title: "Z (m)",
-      range: [-25, 2],
-      gridcolor: "#30415a"
-    },
-    camera: {
-      eye: { x: 1.5, y: 1.5, z: 1.1 }
-    }
-  }
-};
-
-function updateOceanPlot() {
-  const t = Number(timeSlider.value);
-  const strength = Number(strengthSlider.value) / 100;
-
-  document.getElementById("time-value").textContent = t;
-  document.getElementById("strength-value").textContent =
-    strengthSlider.value;
-
-  Plotly.react(
-    currentPlot,
-    makeCurrentTraces(t, strength),
-    oceanLayout,
-    { responsive: true, displaylogo: false }
-  );
-}
-
-timeSlider.addEventListener("input", updateOceanPlot);
-strengthSlider.addEventListener("input", updateOceanPlot);
-
-updateOceanPlot();
-</script>
-
 <body>
 <div class="container">
 
@@ -1001,6 +847,160 @@ updateOceanPlot();
 </footer>
 
 </div>
+
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  
+<script>
+const currentPlot = document.getElementById("current-plot");
+const timeSlider = document.getElementById("current-time");
+const strengthSlider = document.getElementById("current-strength");
+
+function oceanVelocity(x, y, z, t, strength) {
+  return [
+    strength * 0.6 * Math.sin(y / 12 + 0.1 * t),
+    strength * 0.4 * Math.cos(x / 15),
+    strength * 0.1 * Math.sin(z / 8)
+  ];
+}
+
+// Sample the velocity field on a regular 3D grid.
+const gridPoints = [];
+
+for (const x of [0, 10, 20, 30, 40]) {
+  for (const y of [0, 10, 20, 30]) {
+    for (const z of [-20, -15, -10, -5]) {
+      gridPoints.push([x, y, z]);
+    }
+  }
+}
+
+function makeCurrentTraces(t, strength) {
+  const xs = [];
+  const ys = [];
+  const zs = [];
+
+  const tipX = [];
+  const tipY = [];
+  const tipZ = [];
+
+  const magnitudes = [];
+
+  // Arrow length in displayed spatial coordinates.
+  const arrowScale = 6;
+
+  for (const [x, y, z] of gridPoints) {
+    const [u, v, w] =
+      oceanVelocity(x, y, z, t, strength);
+
+    const length = Math.hypot(u, v, w);
+    magnitudes.push(length);
+
+    // Each arrow shaft is an independent line segment.
+    xs.push(x, x + arrowScale * u, null);
+    ys.push(y, y + arrowScale * v, null);
+    zs.push(z, z + arrowScale * w, null);
+
+    tipX.push(x + arrowScale * u);
+    tipY.push(y + arrowScale * v);
+    tipZ.push(z + arrowScale * w);
+  }
+
+  const shafts = {
+    type: "scatter3d",
+    mode: "lines",
+    x: xs,
+    y: ys,
+    z: zs,
+    line: {
+      color: "#67e8f9",
+      width: 4
+    },
+    hoverinfo: "skip",
+    name: "Current vectors"
+  };
+
+  const tips = {
+    type: "scatter3d",
+    mode: "markers",
+    x: tipX,
+    y: tipY,
+    z: tipZ,
+    marker: {
+      size: 3,
+      color: magnitudes,
+      colorscale: "Viridis",
+      cmin: 0,
+      cmax: 1.5,
+      showscale: true,
+      colorbar: {
+        title: "Speed (m/s)",
+        tickfont: { color: "#f1f5f9" },
+        titlefont: { color: "#f1f5f9" }
+      }
+    },
+    text: magnitudes.map(
+      m => "Current speed: " + m.toFixed(3) + " m/s"
+    ),
+    hovertemplate: "%{text}<extra></extra>",
+    name: "Velocity magnitude"
+  };
+
+  return [shafts, tips];
+}
+
+const oceanLayout = {
+  paper_bgcolor: "#172338",
+  font: { color: "#f1f5f9" },
+  margin: { l: 0, r: 0, t: 15, b: 0 },
+  showlegend: false,
+  uirevision: "ocean-camera",
+  scene: {
+    bgcolor: "#172338",
+    aspectmode: "manual",
+    aspectratio: { x: 1.3, y: 1, z: 0.65 },
+    xaxis: {
+      title: "X (m)",
+      range: [-5, 50],
+      gridcolor: "#30415a"
+    },
+    yaxis: {
+      title: "Y (m)",
+      range: [-5, 40],
+      gridcolor: "#30415a"
+    },
+    zaxis: {
+      title: "Z (m)",
+      range: [-25, 2],
+      gridcolor: "#30415a"
+    },
+    camera: {
+      eye: { x: 1.5, y: 1.5, z: 1.1 }
+    }
+  }
+};
+
+function updateOceanPlot() {
+  const t = Number(timeSlider.value);
+  const strength = Number(strengthSlider.value) / 100;
+
+  document.getElementById("time-value").textContent = t;
+  document.getElementById("strength-value").textContent =
+    strengthSlider.value;
+
+  Plotly.react(
+    currentPlot,
+    makeCurrentTraces(t, strength),
+    oceanLayout,
+    { responsive: true, displaylogo: false }
+  );
+}
+
+timeSlider.addEventListener("input", updateOceanPlot);
+strengthSlider.addEventListener("input", updateOceanPlot);
+
+updateOceanPlot();
+</script>
+
 </body>
 </html>
 

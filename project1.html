@@ -2,204 +2,785 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Underwater Robot | Computational Physics</title>
-  <script>
-    window.MathJax = {
-      tex: { inlineMath: [['\\(', '\\)']] }
-    };
-  </script>
-  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
-  <style>
-    :root {
-      --bg: #0b1220;
-      --surface: #172338;
-      --text: #f1f5f9;
-      --muted: #a7b8cc;
-      --accent: #67e8f9;
-      --border: #30415a;
-    }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      background: var(--bg);
-      color: var(--text);
-      font: 16px/1.8 -apple-system, BlinkMacSystemFont,
-            "Segoe UI", sans-serif;
-    }
-    .container {
-      max-width: 960px;
-      margin: auto;
-      padding: 0 24px;
-    }
-    nav {
-      padding: 24px 0;
-      border-bottom: 1px solid var(--border);
-    }
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    header { padding: 85px 0 55px; }
-    .eyebrow {
-      color: var(--accent);
-      font-size: 13px;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-    }
-    h1 {
-      font-size: clamp(38px, 6vw, 64px);
-      line-height: 1.15;
-      letter-spacing: -1.5px;
-      margin: 20px 0;
-    }
-    h2 { font-size: 30px; margin-top: 0; }
-    h3 { color: var(--accent); }
-    .lead {
-      color: var(--muted);
-      font-size: 19px;
-      max-width: 780px;
-    }
-    section { padding: 45px 0; border-top: 1px solid var(--border); }
-    .panel {
-      background: var(--surface);
-      padding: 26px;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      margin: 24px 0;
-    }
-    .equation {
-      overflow-x: auto;
-      text-align: center;
-      padding: 20px 0;
-    }
-    li { margin-bottom: 9px; }
-    footer {
-      padding: 35px 0;
-      border-top: 1px solid var(--border);
-      color: var(--muted);
-      text-align: center;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Autonomous Underwater Robot — Computational Physics Portfolio">
+<title>Autonomous Underwater Robot | Computational Physics</title>
+
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['\\(', '\\)']],
+    displayMath: [['\\[', '\\]']]
+  }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+<style>
+:root {
+  --bg: #0b1220;
+  --surface: #172338;
+  --surface2: #1d2d45;
+  --border: #30415a;
+  --text: #f1f5f9;
+  --muted: #a7b8cc;
+  --accent: #67e8f9;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.85 -apple-system, BlinkMacSystemFont,
+        "Segoe UI", sans-serif;
+}
+
+.container {
+  max-width: 1050px;
+  margin: auto;
+  padding: 0 26px;
+}
+
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+nav {
+  padding: 22px 0;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+nav a { font-size: 14px; }
+
+.hero {
+  padding: 85px 0 70px;
+  max-width: 900px;
+}
+
+.eyebrow {
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+h1 {
+  font-size: clamp(40px, 6vw, 68px);
+  line-height: 1.12;
+  letter-spacing: -2px;
+  margin: 20px 0;
+}
+
+h2 {
+  font-size: 32px;
+  line-height: 1.3;
+  margin: 0 0 25px;
+}
+
+h3 {
+  font-size: 21px;
+  color: var(--accent);
+  margin: 30px 0 12px;
+}
+
+p { margin: 14px 0; }
+
+.lead {
+  color: var(--muted);
+  font-size: 20px;
+  max-width: 800px;
+}
+
+.meta {
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: 25px;
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 30px;
+}
+
+.tag {
+  padding: 6px 13px;
+  border: 1px solid var(--border);
+  border-radius: 30px;
+  color: var(--accent);
+  font-size: 12px;
+}
+
+.toc {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 30px;
+  margin-bottom: 55px;
+}
+
+.toc h3 { margin-top: 0; }
+.toc a { display: block; margin: 8px 0; }
+
+section {
+  padding: 55px 0;
+  border-top: 1px solid var(--border);
+  scroll-margin-top: 25px;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 28px;
+  margin: 25px 0;
+}
+
+.highlight {
+  border-left: 4px solid var(--accent);
+  padding: 18px 25px;
+  background: var(--surface2);
+  border-radius: 0 12px 12px 0;
+  margin: 25px 0;
+}
+
+.equation {
+  overflow-x: auto;
+  padding: 15px 0;
+  text-align: center;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 25px 0;
+}
+
+th, td {
+  border-bottom: 1px solid var(--border);
+  padding: 13px;
+  text-align: left;
+  vertical-align: top;
+}
+
+th { color: var(--accent); }
+
+.table-wrap { overflow-x: auto; }
+
+li { margin-bottom: 10px; }
+
+.placeholder {
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: 15px;
+  padding: 40px 25px;
+  text-align: center;
+  color: var(--muted);
+  margin: 25px 0;
+}
+
+.small { font-size: 14px; color: var(--muted); }
+
+footer {
+  margin-top: 65px;
+  padding: 35px 0;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+@media(max-width: 700px) {
+  .hero { padding: 65px 0 45px; }
+  section { padding: 40px 0; }
+  h2 { font-size: 26px; }
+  .panel { padding: 20px; }
+}
+</style>
 </head>
+
 <body>
-  <div class="container">
-    <nav>
-      <a href="index.html">← Back to Portfolio</a>
-    </nav>
+<div class="container">
 
-    <header>
-      <div class="eyebrow">
-        Project 01 / Reinforcement Learning
-      </div>
-      <h1>Autonomous Underwater Robot</h1>
-      <p class="lead">
-        Learning to Navigate Through Ocean Currents
-        Using Reinforcement Learning and Numerical Physics.
-      </p>
-      <p>Northeastern University · Computational Physics · Fall 2026</p>
-    </header>
+<nav>
+  <a href="index.html">← Back to Portfolio</a>
+  <a href="#contents">Contents ↓</a>
+</nav>
 
-    <section id="problem">
-      <h2>01. The Problem</h2>
-      <p>
-        Autonomous underwater vehicles operate in environments
-        where ocean currents can significantly affect their
-        trajectories. Reaching a target requires balancing
-        navigation accuracy, energy consumption, and the
-        ability to respond to environmental disturbances.
-      </p>
-
-      <div class="panel">
-        <h3>Research Question</h3>
-        <p>
-          Can a reinforcement learning agent learn to navigate
-          an underwater robot through spatially varying ocean
-          currents while minimizing energy consumption?
-        </p>
-      </div>
-
-      <h3>Research Objectives</h3>
-      <ul>
-        <li>Develop a simplified three-dimensional physical model.</li>
-        <li>Simulate spatially varying ocean currents.</li>
-        <li>Train an agent to navigate toward a target.</li>
-        <li>Compare RL with a conventional controller.</li>
-        <li>Evaluate accuracy, energy use, and robustness.</li>
-      </ul>
-    </section>
-
-    <section id="model">
-      <h2>02. Physical Model</h2>
-      <p>
-        We model the underwater vehicle as a point mass
-        moving in three dimensions. Its motion is affected
-        by controlled thrust and hydrodynamic drag relative
-        to the surrounding water.
-      </p>
-
-      <div class="panel">
-        <div class="equation">
-          \( \frac{d\mathbf{r}}{dt} = \mathbf{v} \)
-        </div>
-        <div class="equation">
-          \( m\frac{d\mathbf{v}}{dt} =
-          \mathbf{F}_{thrust}
-          - c(\mathbf{v}-\mathbf{u}(\mathbf{r},t)) \)
-        </div>
-      </div>
-
-      <p>
-        Here, r is the vehicle position, v is its velocity,
-        u is the local ocean-current velocity, m is the
-        effective mass, and c is a linear drag coefficient.
-      </p>
-
-      <p>
-        This reduced-order model neglects rotational
-        dynamics, buoyancy variations, and nonlinear
-        hydrodynamic effects. These simplifications make
-        it suitable for studying navigation and control.
-      </p>
-    </section>
-
-    <section id="methods">
-      <h2>03. Numerical Methods</h2>
-      <p>
-        The equations of motion will be integrated
-        numerically. A reinforcement learning controller
-        will be trained to select thrust commands based
-        on the robot state and target position.
-      </p>
-      <p>
-        A conventional feedback controller will provide
-        a baseline for evaluating the learned policy.
-      </p>
-    </section>
-
-    <section id="results">
-      <h2>04. Results & Visualizations</h2>
-      <div class="panel">
-        <p>
-          Simulation results, quantitative comparisons,
-          and 3D animations will be added here after
-          the computational experiments.
-        </p>
-      </div>
-    </section>
-
-    <section id="conclusion">
-      <h2>05. Discussion & Conclusion</h2>
-      <p>
-        This section will summarize the measured
-        performance of the trained controller and
-        discuss the limitations of the physical model.
-      </p>
-    </section>
-
-    <footer>
-      Computational Physics Portfolio · 2026
-    </footer>
+<header class="hero">
+  <div class="eyebrow">
+    Project 01 / Reinforcement Learning & Computational Physics
   </div>
+
+  <h1>Autonomous Underwater Robot</h1>
+
+  <p class="lead">
+    Learning to Navigate Through Dynamic Ocean Currents:
+    A Computational Study of Physics-Based Control and
+    Reinforcement Learning.
+  </p>
+
+  <p class="meta">
+    Northeastern University · MS Physics · Fall 2026
+  </p>
+
+  <div class="tags">
+    <span class="tag">Reinforcement Learning</span>
+    <span class="tag">Numerical Integration</span>
+    <span class="tag">Control Theory</span>
+    <span class="tag">Fluid Dynamics</span>
+    <span class="tag">3D Simulation</span>
+  </div>
+</header>
+
+<div class="toc" id="contents">
+  <h3>Contents</h3>
+  <a href="#introduction">01. Introduction & Motivation</a>
+  <a href="#problem">02. Problem Statement</a>
+  <a href="#physics">03. Physical Model</a>
+  <a href="#currents">04. Ocean Current Model</a>
+  <a href="#methods">05. Numerical Methods</a>
+  <a href="#rl">06. Reinforcement Learning Framework</a>
+  <a href="#experiments">07. Experimental Design</a>
+  <a href="#results">08. Results & Visualizations</a>
+  <a href="#discussion">09. Discussion & Limitations</a>
+  <a href="#conclusion">10. Conclusions</a>
+</div>
+
+<section id="introduction">
+  <h2>01. Introduction & Motivation</h2>
+
+  <p>
+    Autonomous underwater vehicles (AUVs) are used for
+    ocean exploration, environmental monitoring,
+    seabed mapping, and scientific data collection.
+    Unlike vehicles operating in controlled environments,
+    underwater robots must navigate through complex
+    fluid environments where ocean currents can
+    significantly alter their trajectories.
+  </p>
+
+  <p>
+    Even when a vehicle is directed toward a stationary
+    target, the surrounding water may push it away
+    from its intended path. Spatially varying currents
+    introduce additional challenges because the
+    disturbance experienced by the robot changes
+    as it moves through the environment.
+  </p>
+
+  <p>
+    Traditional feedback controllers respond to
+    differences between the desired and actual
+    vehicle states. Reinforcement learning offers
+    a different approach: an agent learns a control
+    policy by interacting with a simulated environment
+    and receiving feedback through a reward function.
+  </p>
+
+  <p>
+    This project investigates whether a learning-based
+    controller can navigate a simplified underwater
+    vehicle toward a target while accounting for
+    fluid disturbances and the energetic cost of
+    propulsion.
+  </p>
+
+  <div class="highlight">
+    <strong>Central idea:</strong>
+    Combine a numerical model of underwater vehicle
+    dynamics with reinforcement learning to investigate
+    the relationship between environmental disturbances,
+    navigation accuracy, and control effort.
+  </div>
+</section>
+
+<section id="problem">
+  <h2>02. Problem Statement</h2>
+
+  <p>
+    Consider an underwater robot moving in a
+    three-dimensional environment. The robot starts
+    at a specified initial position and must reach
+    a target while experiencing ocean currents
+    that vary with position and time.
+  </p>
+
+  <p>
+    The robot can apply a limited propulsion force
+    in three dimensions. However, stronger control
+    actions require greater effort, creating a
+    trade-off between rapid navigation and
+    energy-efficient motion.
+  </p>
+
+  <div class="panel">
+    <h3>Primary Research Question</h3>
+    <p>
+      Can a reinforcement learning agent learn
+      to navigate an autonomous underwater vehicle
+      through spatially varying ocean currents
+      while maintaining accuracy and reducing
+      propulsion effort?
+    </p>
+  </div>
+
+  <h3>Specific Research Questions</h3>
+  <ol>
+    <li>
+      How do ocean currents affect the trajectory
+      and arrival time of an underwater vehicle?
+    </li>
+    <li>
+      Can reinforcement learning produce a reliable
+      navigation policy under these disturbances?
+    </li>
+    <li>
+      How does a learned policy compare with
+      a conventional feedback controller?
+    </li>
+    <li>
+      How does increasing current strength affect
+      navigation accuracy and control effort?
+    </li>
+    <li>
+      Can a controller trained under one set of
+      conditions generalize to different currents?
+    </li>
+  </ol>
+
+  <h3>Working Hypotheses</h3>
+  <p>
+    We hypothesize that a trained controller will
+    learn to compensate for environmental drift
+    and approach the target more consistently
+    than an uncontrolled vehicle.
+  </p>
+  <p>
+    We also expect stronger currents to increase
+    navigation difficulty and control effort.
+    Whether reinforcement learning outperforms
+    a conventional controller will be determined
+    experimentally rather than assumed.
+  </p>
+</section>
+
+<section id="physics">
+  <h2>03. Physical Model</h2>
+
+  <p>
+    The underwater vehicle is represented by a
+    point mass moving in three-dimensional space.
+    Its state is described by its position
+    and velocity vectors:
+  </p>
+
+  <div class="panel equation">
+    \[
+      \mathbf{r}(t)=(x(t),y(t),z(t))
+    \]
+    \[
+      \mathbf{v}(t)=\frac{d\mathbf{r}}{dt}
+    \]
+  </div>
+
+  <p>
+    The motion is governed by Newton's second law.
+    We include propulsion and linear drag relative
+    to the surrounding fluid:
+  </p>
+
+  <div class="panel equation">
+    \[
+      \frac{d\mathbf{r}}{dt}=\mathbf{v}
+    \]
+    \[
+      m\frac{d\mathbf{v}}{dt}
+      =
+      \mathbf{F}_{\mathrm{thrust}}
+      -c\left(\mathbf{v}-\mathbf{u}(\mathbf{r},t)\right)
+    \]
+  </div>
+
+  <h3>Physical Interpretation</h3>
+
+  <p>
+    The propulsion term represents the force
+    generated by the vehicle's actuators.
+    The drag term depends on the velocity of
+    the robot relative to the surrounding water.
+  </p>
+
+  <p>
+    If the vehicle moves faster than the local
+    current, drag acts against its relative
+    motion. If the vehicle is stationary while
+    the surrounding water moves, the fluid
+    can accelerate the vehicle.
+  </p>
+
+  <div class="table-wrap">
+    <table>
+      <tr><th>Symbol</th><th>Meaning</th></tr>
+      <tr><td>\(m\)</td><td>Effective vehicle mass</td></tr>
+      <tr><td>\(\mathbf{r}\)</td><td>Position vector</td></tr>
+      <tr><td>\(\mathbf{v}\)</td><td>Velocity vector</td></tr>
+      <tr><td>\(\mathbf{F}_{\mathrm{thrust}}\)</td><td>Applied propulsion force</td></tr>
+      <tr><td>\(\mathbf{u}\)</td><td>Local ocean-current velocity</td></tr>
+      <tr><td>\(c\)</td><td>Linear drag coefficient</td></tr>
+    </table>
+  </div>
+
+  <h3>Model Assumptions</h3>
+  <p>
+    This is a reduced-order dynamical model,
+    not a complete hydrodynamic simulation.
+    It assumes a point-mass vehicle, linear
+    drag, and directly controlled thrust.
+  </p>
+  <p>
+    Rotational dynamics, buoyancy variations,
+    actuator delays, and nonlinear turbulent
+    forces are neglected. These assumptions
+    allow the investigation to focus on
+    navigation, numerical integration, and
+    control strategies.
+  </p>
+</section>
+
+<section id="currents">
+  <h2>04. Ocean Current Model</h2>
+
+  <p>
+    To represent a nonuniform underwater environment,
+    we introduce a prescribed current velocity field
+    that depends on the robot's position and time.
+  </p>
+
+  <div class="panel equation">
+    \[
+    \mathbf{u}(\mathbf{r},t)=
+    \begin{pmatrix}
+    0.6\sin(y/12+0.1t)\\
+    0.4\cos(x/15)\\
+    0.1\sin(z/8)
+    \end{pmatrix}
+    \]
+  </div>
+
+  <p>
+    This synthetic current field provides
+    spatially varying horizontal disturbances
+    and a weaker vertical component.
+    Its time dependence introduces an
+    additional navigation challenge.
+  </p>
+
+  <p>
+    The field is designed as a controlled
+    numerical test environment. It is not
+    derived from observational oceanographic
+    data or a full Navier–Stokes solution.
+  </p>
+
+  <div class="placeholder">
+    Interactive 3D ocean-current field will appear here.
+  </div>
+</section>
+
+<section id="methods">
+  <h2>05. Numerical Methods</h2>
+
+  <p>
+    The equations of motion are converted
+    into a discrete-time simulation.
+    A numerical time step is used to update
+    the vehicle's velocity and position.
+  </p>
+
+  <h3>Time Integration</h3>
+
+  <p>
+    We use a semi-implicit Euler update:
+    the acceleration is evaluated from the
+    current state, the velocity is updated,
+    and the new velocity is used to advance
+    the position.
+  </p>
+
+  <div class="panel equation">
+    \[
+    \mathbf{v}_{n+1}
+    =
+    \mathbf{v}_n+\Delta t\,\mathbf{a}_n
+    \]
+    \[
+    \mathbf{r}_{n+1}
+    =
+    \mathbf{r}_n+\Delta t\,\mathbf{v}_{n+1}
+    \]
+  </div>
+
+  <p>
+    The acceleration is obtained from the
+    thrust command and the fluid-relative
+    drag force. We will evaluate numerical
+    stability by comparing trajectories
+    obtained with different time steps.
+  </p>
+
+  <h3>Reference Parameters</h3>
+
+  <div class="table-wrap">
+    <table>
+      <tr><th>Parameter</th><th>Initial choice</th></tr>
+      <tr><td>Time step</td><td>0.05 s</td></tr>
+      <tr><td>Effective mass</td><td>10 kg</td></tr>
+      <tr><td>Linear drag coefficient</td><td>2 kg/s</td></tr>
+      <tr><td>Maximum thrust</td><td>8 N</td></tr>
+      <tr><td>Initial position</td><td>(0, 0, -10) m</td></tr>
+      <tr><td>Target position</td><td>(40, 30, -15) m</td></tr>
+    </table>
+  </div>
+
+  <p class="small">
+    These are provisional simulation parameters,
+    not experimentally calibrated vehicle properties.
+  </p>
+</section>
+
+<section id="rl">
+  <h2>06. Reinforcement Learning Framework</h2>
+
+  <p>
+    Reinforcement learning treats navigation
+    as a sequential decision-making problem.
+    At each time step, an agent observes
+    the simulated vehicle state, selects
+    a control action, and receives a reward.
+  </p>
+
+  <h3>State Representation</h3>
+  <p>
+    A candidate observation includes the
+    vehicle's relative position to the target,
+    its velocity, and the local current velocity.
+    This gives the controller information
+    about both navigation error and
+    environmental disturbances.
+  </p>
+
+  <h3>Action Space</h3>
+  <p>
+    The agent will select a three-dimensional
+    thrust command subject to a maximum
+    allowable force magnitude.
+  </p>
+
+  <h3>Reward Design</h3>
+  <p>
+    The reward function will balance progress
+    toward the target, control effort,
+    and successful arrival.
+  </p>
+
+  <div class="panel equation">
+    \[
+    R_t =
+    \alpha(d_t-d_{t+1})
+    -\beta\|\mathbf{F}_t\|^2\Delta t
+    -\eta\Delta t
+    +R_{\mathrm{goal}}
+    \]
+  </div>
+
+  <p>
+    Here, \(d_t\) is the distance to the target.
+    The first term rewards progress, the
+    second penalizes propulsion effort,
+    and the third penalizes elapsed time.
+    The terminal bonus is applied only
+    when the vehicle satisfies the
+    success conditions.
+  </p>
+
+  <p>
+    The reward weights and training algorithm
+    will be specified before training and
+    documented alongside the results.
+  </p>
+
+  <h3>Baseline Controller</h3>
+  <p>
+    A proportional-derivative controller
+    provides a conventional reference:
+  </p>
+
+  <div class="panel equation">
+    \[
+    \mathbf{F}_{PD}
+    =
+    K_p(\mathbf{r}_{target}-\mathbf{r})
+    -K_d\mathbf{v}
+    \]
+  </div>
+
+  <p>
+    The commanded thrust is limited to
+    the same maximum magnitude used by
+    the learning-based controller.
+    This provides a basis for comparison
+    under identical simulation conditions.
+  </p>
+</section>
+
+<section id="experiments">
+  <h2>07. Experimental Design</h2>
+
+  <p>
+    The investigation will compare navigation
+    strategies under controlled physical
+    conditions. Each experiment will use
+    clearly defined initial states,
+    current fields, and evaluation criteria.
+  </p>
+
+  <h3>Experiment A — Navigation Without Learning</h3>
+  <p>
+    Simulate uncontrolled drift and conventional
+    feedback control to establish baseline
+    behavior in the ocean-current field.
+  </p>
+
+  <h3>Experiment B — Learning Progress</h3>
+  <p>
+    Train the RL agent and evaluate how
+    navigation performance changes with
+    training progress.
+  </p>
+
+  <h3>Experiment C — Current Strength</h3>
+  <p>
+    Vary the amplitude of the current field
+    and investigate the effects on arrival
+    time, navigation error, and control effort.
+  </p>
+
+  <h3>Experiment D — Generalization</h3>
+  <p>
+    Evaluate the trained controller under
+    initial conditions and current patterns
+    that differ from those used in training.
+  </p>
+
+  <h3>Performance Metrics</h3>
+  <ul>
+    <li>Successful arrival rate</li>
+    <li>Final distance to the target</li>
+    <li>Time required to reach the target</li>
+    <li>Integrated squared thrust as a control-effort proxy</li>
+    <li>Robustness to environmental disturbances</li>
+  </ul>
+
+  <p>
+    Actual propulsion energy would require
+    a more detailed actuator and power model.
+    The squared-thrust integral is therefore
+    treated as a control-effort measure,
+    not a direct measurement of battery energy.
+  </p>
+</section>
+
+<section id="results">
+  <h2>08. Results & Visualizations</h2>
+
+  <p>
+    This section will present the outcomes
+    of the numerical experiments, including
+    quantitative comparisons and
+    interactive visualizations.
+  </p>
+
+  <h3>3D Navigation Trajectories</h3>
+  <div class="placeholder">
+    Animated underwater robot trajectory
+  </div>
+
+  <h3>Reinforcement Learning Performance</h3>
+  <div class="placeholder">
+    Training reward and success-rate plots
+  </div>
+
+  <h3>RL vs Conventional Control</h3>
+  <div class="placeholder">
+    Controller comparison and trajectory analysis
+  </div>
+
+  <h3>Robustness to Ocean Currents</h3>
+  <div class="placeholder">
+    Current-strength experiments and performance metrics
+  </div>
+
+  <p class="small">
+    Results will be reported after the simulations
+    and training experiments are completed.
+  </p>
+</section>
+
+<section id="discussion">
+  <h2>09. Discussion & Limitations</h2>
+
+  <p>
+    The final analysis will assess whether
+    the learning-based controller improves
+    navigation accuracy or control efficiency
+    relative to the conventional baseline.
+  </p>
+
+  <p>
+    Particular attention will be given to
+    the effects of environmental disturbances,
+    sensitivity to numerical parameters,
+    and generalization beyond training conditions.
+  </p>
+
+  <p>
+    Interpretation will be limited to the
+    reduced-order vehicle model and synthetic
+    ocean-current environment. Results will
+    not be presented as validated performance
+    in real ocean conditions.
+  </p>
+</section>
+
+<section id="conclusion">
+  <h2>10. Conclusions</h2>
+
+  <p>
+    The conclusions will be developed from
+    the measured numerical results.
+    They will summarize the performance
+    of the learned controller, its comparison
+    with conventional feedback control,
+    and the physical limitations of the model.
+  </p>
+</section>
+
+<footer>
+  Computational Physics Portfolio ·
+  Northeastern University · Fall 2026
+</footer>
+
+</div>
 </body>
 </html>
+

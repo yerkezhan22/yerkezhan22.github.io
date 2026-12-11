@@ -859,25 +859,17 @@ footer {
 </p>
 
 <div class="panel">
-  <h3>Interactive 3D Robot Navigation</h3>
+  <h3>3D Robot Navigation</h3>
 
   <p>
-    The visualization compares the trajectories
-    of an uncontrolled vehicle and a vehicle
-    using PD feedback control.
+    The graph compares the trajectories of an
+    uncontrolled vehicle and a vehicle using PD
+    feedback control. Drag the graph to rotate it.
   </p>
 
   <div id="navigation-plot"
        style="width:100%;height:550px;">
   </div>
-
-  <button id="navigation-play" type="button">
-    Play Simulation
-  </button>
-
-  <p id="navigation-status" class="small">
-    Ready to simulate.
-  </p>
 </div>
 
 <p class="small">
@@ -886,55 +878,6 @@ footer {
   vehicle equations of motion. Reinforcement learning
   is not included in this baseline experiment.
 </p>
-
-<h3>Experiment A — Navigation Under Ocean Currents</h3>
-
-<p>
-  Before training a reinforcement learning agent, we
-  investigate the behavior of the underwater vehicle
-  under two baseline conditions: uncontrolled motion
-  and proportional-derivative (PD) feedback control.
-</p>
-
-<p>
-  Both simulations use identical initial conditions,
-  vehicle parameters, and ocean-current fields.
-  The uncontrolled vehicle experiences hydrodynamic
-  forces without propulsion, while the PD-controlled
-  vehicle applies thrust to reduce its distance
-  from the target.
-</p>
-
-<div class="panel">
-  <h3>Interactive 3D Robot Navigation</h3>
-
-  <p>
-    The visualization compares the trajectories
-    of an uncontrolled vehicle and a vehicle
-    using PD feedback control.
-  </p>
-
-  <div id="navigation-plot"
-       style="width:100%;height:550px;">
-  </div>
-
-  <button id="navigation-play" type="button">
-    Play Simulation
-  </button>
-
-  <p id="navigation-status" class="small">
-    Ready to simulate.
-  </p>
-</div>
-
-<p class="small">
-  Figure 2. Three-dimensional navigation trajectories
-  calculated using numerical integration of the
-  vehicle equations of motion. Reinforcement learning
-  is not included in this baseline experiment.
-</p>
-
-
   
 <h3>Experiment A — Quantitative Analysis</h3>
 
@@ -1314,7 +1257,7 @@ if (
   document.getElementById("baseline-summary") &&
   Array.isArray(pd.effortHistory)
 ) {
-  /*
+
 // Distance to target
 Plotly.newPlot("distance-plot", [
   {
@@ -1395,12 +1338,8 @@ document.getElementById("baseline-summary").innerHTML = `
     </table>
   </div>
 `;
-*/
   }
-console.log("Reached navigation plot initialization");
   const plot = document.getElementById("navigation-plot");
-  const status = document.getElementById("navigation-status");
-  const play = document.getElementById("navigation-play");
 
   const trajectory = (path, color, name) => ({
     type: "scatter3d",
@@ -1408,96 +1347,50 @@ console.log("Reached navigation plot initialization");
     x: path.map(p => p[0]),
     y: path.map(p => p[1]),
     z: path.map(p => p[2]),
-    line: { color, width: 6 },
-    name
+    line: { color: color, width: 6 },
+    name: name
   });
 
-  const layout = {
-    paper_bgcolor: "#172338",
-    font: { color: "#f1f5f9" },
-    margin: { l: 0, r: 0, t: 20, b: 0 },
-    scene: {
-      bgcolor: "#172338",
-      aspectmode: "data",
-      xaxis: { title: "X (m)" },
-      yaxis: { title: "Y (m)" },
-      zaxis: { title: "Z (m)" }
-    },
-    showlegend: true,
-    uirevision: "navigation-camera"
-  };
-
-  const marker = (p, color, name) => ({
+  const marker = (point, color, name) => ({
     type: "scatter3d",
     mode: "markers",
-    x: [p[0]],
-    y: [p[1]],
-    z: [p[2]],
-    marker: { size: 7, color },
-    name
+    x: [point[0]],
+    y: [point[1]],
+    z: [point[2]],
+    marker: { size: 7, color: color },
+    name: name
   });
 
-  const traces = [
-    trajectory([start], "#fbbf24", "Uncontrolled drift"),
-    trajectory([start], "#67e8f9", "PD controller"),
-    marker(start, "#ffffff", "Start"),
-    marker(goal, "#4ade80", "Target")
-  ];
-
-  Plotly.newPlot(plot, traces, layout, {
-    responsive: true,
-    displaylogo: false
-  });
-
-  let timer = null;
-
-  play.addEventListener("click", () => {
-    if (timer !== null) {
-      clearInterval(timer);
-      timer = null;
-    }
-
-    let frame = 1;
-    const step = 15;
-    const maxFrames = Math.max(drift.path.length, pd.path.length);
-
-    status.textContent = "Simulation running...";
-
-    timer = setInterval(() => {
-      frame = Math.min(frame + step, maxFrames);
-
-      const driftPath = drift.path.slice(0, frame);
-      const pdPath = pd.path.slice(0, frame);
-
-      Plotly.restyle(plot, {
-        x: [driftPath.map(p => p[0])],
-        y: [driftPath.map(p => p[1])],
-        z: [driftPath.map(p => p[2])]
-      }, [0]);
-
-      Plotly.restyle(plot, {
-        x: [pdPath.map(p => p[0])],
-        y: [pdPath.map(p => p[1])],
-        z: [pdPath.map(p => p[2])]
-      }, [1]);
-
-      if (frame >= maxFrames) {
-        clearInterval(timer);
-        timer = null;
-
-        status.textContent =
-          "Simulation complete. PD arrival time: " +
-          (pd.arrivalTime === null
-            ? "not reached"
-            : pd.arrivalTime.toFixed(2) + " s") +
-          ". PD control effort: " +
-          pd.effort.toFixed(1) + " N²·s.";
+  if (plot && typeof Plotly !== "undefined") {
+    Plotly.newPlot(
+      plot,
+      [
+        trajectory(drift.path, "#fbbf24", "Uncontrolled drift"),
+        trajectory(pd.path, "#67e8f9", "PD controller"),
+        marker(start, "#ffffff", "Start"),
+        marker(goal, "#4ade80", "Target")
+      ],
+      {
+        paper_bgcolor: "#172338",
+        font: { color: "#f1f5f9" },
+        margin: { l: 0, r: 0, t: 20, b: 0 },
+        showlegend: true,
+        scene: {
+          bgcolor: "#172338",
+          aspectmode: "data",
+          xaxis: { title: "X (m)", gridcolor: "#30415a" },
+          yaxis: { title: "Y (m)", gridcolor: "#30415a" },
+          zaxis: { title: "Z (m)", gridcolor: "#30415a" }
+        }
+      },
+      {
+        responsive: true,
+        displaylogo: false
       }
-    }, 40);
-  });
+    );
+  }
 })();
 </script>
 
 </body>
 </html>
-

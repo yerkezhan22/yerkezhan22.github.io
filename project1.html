@@ -1286,7 +1286,7 @@ path.push([...p]);
 
   const drift = simulate(false);
   const pd = simulate(true);
-
+console.log("Simulation completed", drift, pd);
 function timeArray(values) {
   return values.map((_, i) => i * dt);
 }
@@ -1389,7 +1389,7 @@ document.getElementById("baseline-summary").innerHTML = `
     </table>
   </div>
 `;
-
+console.log("Reached navigation plot initialization");
   const plot = document.getElementById("navigation-plot");
   const status = document.getElementById("navigation-status");
   const play = document.getElementById("navigation-play");

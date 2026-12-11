@@ -783,33 +783,31 @@ footer {
     current fields, and evaluation criteria.
   </p>
 
-  <h3>Experiment A — Navigation Without Learning</h3>
-  <p>
-    Simulate uncontrolled drift and conventional
-    feedback control to establish baseline
-    behavior in the ocean-current field.
-  </p>
+  
+<h3>Experiment A — Classical Navigation Baselines</h3>
+<p>
+Simulate uncontrolled drift and PD feedback control
+in a three-dimensional, time-dependent ocean current field.
+Investigate robot trajectories, navigation accuracy,
+control effort, and sensitivity to current strength.
+</p>
 
-  <h3>Experiment B — Learning Progress</h3>
-  <p>
-    Train the RL agent and evaluate how
-    navigation performance changes with
-    training progress.
-  </p>
+<h3>Experiment B — Initial Reinforcement Learning</h3>
+<p>
+Train a Proximal Policy Optimization (PPO) agent for
+100,000 environment steps and compare its navigation
+performance with classical PD control and uncontrolled drift.
+Evaluate success rate, arrival time, final distance,
+and integrated squared thrust.
+</p>
 
-  <h3>Experiment C — Current Strength</h3>
-  <p>
-    Vary the amplitude of the current field
-    and investigate the effects on arrival
-    time, navigation error, and control effort.
-  </p>
-
-  <h3>Experiment D — Generalization</h3>
-  <p>
-    Evaluate the trained controller under
-    initial conditions and current patterns
-    that differ from those used in training.
-  </p>
+<h3>Experiment C — PPO Fine-Tuning and Generalization</h3>
+<p>
+Continue PPO training to 200,000 total environment steps
+and evaluate the improved policy on eight held-out ocean
+current configurations. Investigate how additional training
+affects navigation reliability, arrival time, and control effort.
+</p>
 
   <h3>Performance Metrics</h3>
   <ul>

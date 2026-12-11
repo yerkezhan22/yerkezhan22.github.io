@@ -235,6 +235,35 @@ footer {
   overflow: hidden;
 }
 
+.hero-image {
+  display: block;
+  width: 100%;
+  max-height: 440px;
+  object-fit: cover;
+  border-radius: 18px;
+  margin-bottom: 35px;
+}
+
+.research-image {
+  margin: 30px 0 40px;
+}
+
+.research-image img {
+  display: block;
+  width: 100%;
+  max-height: 440px;
+  object-fit: cover;
+  border-radius: 16px;
+  border: 1px solid var(--border);
+}
+
+.research-image figcaption {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
 </style>
 </head>
 
@@ -247,6 +276,11 @@ footer {
 </nav>
 
 <header class="hero">
+  
+<img class="hero-image"
+     src="ocean-hero.png"
+     alt="Illustration of an autonomous underwater vehicle">
+
   <div class="eyebrow">
     Project 01 / Reinforcement Learning & Computational Physics
   </div>
@@ -288,6 +322,15 @@ footer {
 
 <section id="introduction">
   <h2>01. Introduction & Motivation</h2>
+
+<figure class="research-image">
+  <img src="underwater-robot.png"
+       alt="Illustration of an autonomous underwater robot">
+  <figcaption>
+    Concept illustration of an autonomous underwater
+    vehicle and its components.
+  </figcaption>
+</figure>
 
   <p>
     Autonomous underwater vehicles (AUVs) are used for
@@ -407,6 +450,16 @@ footer {
 <section id="physics">
   <h2>03. Physical Model</h2>
 
+<figure class="research-image">
+  <img src="robot-physics.png"
+       alt="Illustration of thrust, drag and velocity">
+  <figcaption>
+    Conceptual illustration of the forces acting on
+    an underwater vehicle. The mathematical model
+    uses fluid-relative linear drag.
+  </figcaption>
+</figure>
+
   <p>
     The underwater vehicle is represented by a
     point mass moving in three-dimensional space.
@@ -489,6 +542,16 @@ footer {
 
 <section id="currents">
   <h2>04. Ocean Current Model</h2>
+
+<figure class="research-image">
+  <img src="ocean-currents.png"
+       alt="Illustration of underwater currents around a robot">
+  <figcaption>
+    Concept illustration of an underwater vehicle
+    navigating through ocean currents.
+    Not a computed flow field.
+  </figcaption>
+</figure>
 
   <p>
     To represent a nonuniform underwater environment,

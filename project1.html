@@ -264,6 +264,17 @@ footer {
   line-height: 1.6;
 }
 
+/* Only the five new research figures */
+.rl-result-image {
+  display: block;
+  width: 100%;
+  max-width: 750px;
+  height: auto;
+  margin: 25px auto 35px;
+  border-radius: 12px;
+  object-fit: contain;
+}
+
 </style>
 </head>
 
@@ -1006,7 +1017,7 @@ vehicle failed to reach the target in all eight trials.
 </p>
 
 <img src="success_rate.png"
-     class="research-image"
+     class="rl-result-image"
      alt="Navigation success rate comparison">
 
 <h3>Final Distance to Target</h3>
@@ -1018,7 +1029,7 @@ while the initial PPO policy achieved 4.61 m.
 </p>
 
 <img src="final_distance.png"
-     class="research-image"
+     class="rl-result-image"
      alt="Final distance to target comparison">
 
 <h3>Control Effort</h3>
@@ -1030,7 +1041,7 @@ its lower navigation success rate.
 </p>
 
 <img src="control_effort.png"
-     class="research-image"
+     class="rl-result-image"
      alt="Integrated squared thrust comparison">
 
 <h3>Three-Dimensional Navigation Trajectories</h3>
@@ -1042,7 +1053,7 @@ the aggregate statistics across eight test conditions.
 </p>
 
 <img src="trajectories_3d.png"
-     class="research-image"
+     class="rl-result-image"
      alt="3D underwater robot navigation trajectories">
 
 <h3>Experiment B — Quantitative Results</h3>
@@ -1112,7 +1123,7 @@ to 31.14 s.
 </p>
 
 <img src="ppo_finetuning_comparison.png"
-     class="research-image"
+     class="rl-result-image"
      alt="PPO fine-tuning comparison">
 
 <h3>Experiment C — Quantitative Results</h3>

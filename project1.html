@@ -1,0 +1,205 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Underwater Robot | Computational Physics</title>
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [['\\(', '\\)']] }
+    };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --surface: #172338;
+      --text: #f1f5f9;
+      --muted: #a7b8cc;
+      --accent: #67e8f9;
+      --border: #30415a;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.8 -apple-system, BlinkMacSystemFont,
+            "Segoe UI", sans-serif;
+    }
+    .container {
+      max-width: 960px;
+      margin: auto;
+      padding: 0 24px;
+    }
+    nav {
+      padding: 24px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    header { padding: 85px 0 55px; }
+    .eyebrow {
+      color: var(--accent);
+      font-size: 13px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+    h1 {
+      font-size: clamp(38px, 6vw, 64px);
+      line-height: 1.15;
+      letter-spacing: -1.5px;
+      margin: 20px 0;
+    }
+    h2 { font-size: 30px; margin-top: 0; }
+    h3 { color: var(--accent); }
+    .lead {
+      color: var(--muted);
+      font-size: 19px;
+      max-width: 780px;
+    }
+    section { padding: 45px 0; border-top: 1px solid var(--border); }
+    .panel {
+      background: var(--surface);
+      padding: 26px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin: 24px 0;
+    }
+    .equation {
+      overflow-x: auto;
+      text-align: center;
+      padding: 20px 0;
+    }
+    li { margin-bottom: 9px; }
+    footer {
+      padding: 35px 0;
+      border-top: 1px solid var(--border);
+      color: var(--muted);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <nav>
+      <a href="index.html">← Back to Portfolio</a>
+    </nav>
+
+    <header>
+      <div class="eyebrow">
+        Project 01 / Reinforcement Learning
+      </div>
+      <h1>Autonomous Underwater Robot</h1>
+      <p class="lead">
+        Learning to Navigate Through Ocean Currents
+        Using Reinforcement Learning and Numerical Physics.
+      </p>
+      <p>Northeastern University · Computational Physics · Fall 2026</p>
+    </header>
+
+    <section id="problem">
+      <h2>01. The Problem</h2>
+      <p>
+        Autonomous underwater vehicles operate in environments
+        where ocean currents can significantly affect their
+        trajectories. Reaching a target requires balancing
+        navigation accuracy, energy consumption, and the
+        ability to respond to environmental disturbances.
+      </p>
+
+      <div class="panel">
+        <h3>Research Question</h3>
+        <p>
+          Can a reinforcement learning agent learn to navigate
+          an underwater robot through spatially varying ocean
+          currents while minimizing energy consumption?
+        </p>
+      </div>
+
+      <h3>Research Objectives</h3>
+      <ul>
+        <li>Develop a simplified three-dimensional physical model.</li>
+        <li>Simulate spatially varying ocean currents.</li>
+        <li>Train an agent to navigate toward a target.</li>
+        <li>Compare RL with a conventional controller.</li>
+        <li>Evaluate accuracy, energy use, and robustness.</li>
+      </ul>
+    </section>
+
+    <section id="model">
+      <h2>02. Physical Model</h2>
+      <p>
+        We model the underwater vehicle as a point mass
+        moving in three dimensions. Its motion is affected
+        by controlled thrust and hydrodynamic drag relative
+        to the surrounding water.
+      </p>
+
+      <div class="panel">
+        <div class="equation">
+          \( \frac{d\mathbf{r}}{dt} = \mathbf{v} \)
+        </div>
+        <div class="equation">
+          \( m\frac{d\mathbf{v}}{dt} =
+          \mathbf{F}_{thrust}
+          - c(\mathbf{v}-\mathbf{u}(\mathbf{r},t)) \)
+        </div>
+      </div>
+
+      <p>
+        Here, r is the vehicle position, v is its velocity,
+        u is the local ocean-current velocity, m is the
+        effective mass, and c is a linear drag coefficient.
+      </p>
+
+      <p>
+        This reduced-order model neglects rotational
+        dynamics, buoyancy variations, and nonlinear
+        hydrodynamic effects. These simplifications make
+        it suitable for studying navigation and control.
+      </p>
+    </section>
+
+    <section id="methods">
+      <h2>03. Numerical Methods</h2>
+      <p>
+        The equations of motion will be integrated
+        numerically. A reinforcement learning controller
+        will be trained to select thrust commands based
+        on the robot state and target position.
+      </p>
+      <p>
+        A conventional feedback controller will provide
+        a baseline for evaluating the learned policy.
+      </p>
+    </section>
+
+    <section id="results">
+      <h2>04. Results & Visualizations</h2>
+      <div class="panel">
+        <p>
+          Simulation results, quantitative comparisons,
+          and 3D animations will be added here after
+          the computational experiments.
+        </p>
+      </div>
+    </section>
+
+    <section id="conclusion">
+      <h2>05. Discussion & Conclusion</h2>
+      <p>
+        This section will summarize the measured
+        performance of the trained controller and
+        discuss the limitations of the physical model.
+      </p>
+    </section>
+
+    <footer>
+      Computational Physics Portfolio · 2026
+    </footer>
+  </div>
+</body>
+</html>

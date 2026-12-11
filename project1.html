@@ -839,15 +839,166 @@ footer {
     interactive visualizations.
   </p>
 
-  <h3>3D Navigation Trajectories</h3>
-  <div class="placeholder">
-    Animated underwater robot trajectory
+  
+<h3>Experiment A — Navigation Under Ocean Currents</h3>
+
+<p>
+  Before training a reinforcement learning agent, we
+  investigate the behavior of the underwater vehicle
+  under two baseline conditions: uncontrolled motion
+  and proportional-derivative (PD) feedback control.
+</p>
+
+<p>
+  Both simulations use identical initial conditions,
+  vehicle parameters, and ocean-current fields.
+  The uncontrolled vehicle experiences hydrodynamic
+  forces without propulsion, while the PD-controlled
+  vehicle applies thrust to reduce its distance
+  from the target.
+</p>
+
+<div class="panel">
+  <h3>Interactive 3D Robot Navigation</h3>
+
+  <p>
+    The visualization compares the trajectories
+    of an uncontrolled vehicle and a vehicle
+    using PD feedback control.
+  </p>
+
+  <div id="navigation-plot"
+       style="width:100%;height:550px;">
   </div>
 
-  <h3>Reinforcement Learning Performance</h3>
-  <div class="placeholder">
-    Training reward and success-rate plots
+  <button id="navigation-play" type="button">
+    Play Simulation
+  </button>
+
+  <p id="navigation-status" class="small">
+    Ready to simulate.
+  </p>
+</div>
+
+<p class="small">
+  Figure 2. Three-dimensional navigation trajectories
+  calculated using numerical integration of the
+  vehicle equations of motion. Reinforcement learning
+  is not included in this baseline experiment.
+</p>
+
+<h3>Experiment A — Navigation Under Ocean Currents</h3>
+
+<p>
+  Before training a reinforcement learning agent, we
+  investigate the behavior of the underwater vehicle
+  under two baseline conditions: uncontrolled motion
+  and proportional-derivative (PD) feedback control.
+</p>
+
+<p>
+  Both simulations use identical initial conditions,
+  vehicle parameters, and ocean-current fields.
+  The uncontrolled vehicle experiences hydrodynamic
+  forces without propulsion, while the PD-controlled
+  vehicle applies thrust to reduce its distance
+  from the target.
+</p>
+
+<div class="panel">
+  <h3>Interactive 3D Robot Navigation</h3>
+
+  <p>
+    The visualization compares the trajectories
+    of an uncontrolled vehicle and a vehicle
+    using PD feedback control.
+  </p>
+
+  <div id="navigation-plot"
+       style="width:100%;height:550px;">
   </div>
+
+  <button id="navigation-play" type="button">
+    Play Simulation
+  </button>
+
+  <p id="navigation-status" class="small">
+    Ready to simulate.
+  </p>
+</div>
+
+<p class="small">
+  Figure 2. Three-dimensional navigation trajectories
+  calculated using numerical integration of the
+  vehicle equations of motion. Reinforcement learning
+  is not included in this baseline experiment.
+</p>
+
+
+  
+<h3>Experiment A — Quantitative Analysis</h3>
+
+<p>
+  To evaluate the baseline navigation experiment,
+  we analyze the distance between the vehicle and
+  the target as a function of time.
+  This allows us to compare uncontrolled drift
+  with conventional feedback control.
+</p>
+
+<div class="panel">
+  <h3>Distance to Target vs Time</h3>
+  <p>
+    The distance is calculated as the Euclidean
+    separation between the vehicle position
+    and the target position.
+  </p>
+  <div id="distance-plot" style="height:420px;"></div>
+  <p class="small">
+    Figure 3. Distance to the target for uncontrolled
+    drift and PD feedback control.
+  </p>
+</div>
+
+<div class="panel">
+  <h3>Control Effort</h3>
+  <p>
+    The accumulated squared-thrust integral measures
+    the total control effort required during navigation.
+    It is not a direct estimate of battery energy.
+  </p>
+  <div id="effort-plot" style="height:420px;"></div>
+  <p class="small">
+    Figure 4. Cumulative squared-thrust control effort
+    for the PD-controlled vehicle.
+  </p>
+</div>
+
+<div class="panel">
+  <h3>Baseline Simulation Summary</h3>
+  <div id="baseline-summary"></div>
+</div>
+
+<h3>Interpretation of the Baseline Experiment</h3>
+
+<p>
+  The uncontrolled and PD-controlled vehicles begin
+  from the same initial position and experience the
+  same prescribed ocean-current field. Their
+  trajectories differ because the PD controller
+  applies corrective thrust toward the target,
+  whereas the uncontrolled vehicle moves only
+  in response to fluid-relative drag.
+</p>
+
+<p>
+  The distance-versus-time plot provides a direct
+  measure of navigation progress. The control-effort
+  plot quantifies the accumulated squared thrust
+  needed to produce the controlled trajectory.
+  These quantities establish a baseline for later
+  comparison with reinforcement learning.
+</p>
 
   <h3>RL vs Conventional Control</h3>
   <div class="placeholder">
@@ -1062,6 +1213,281 @@ timeSlider.addEventListener("input", updateOceanPlot);
 strengthSlider.addEventListener("input", updateOceanPlot);
 
 updateOceanPlot();
+</script>
+
+<script>
+(() => {
+  const dt = 0.05;
+  const mass = 10;
+  const drag = 2;
+  const maxThrust = 8;
+  const duration = 150;
+
+  const start = [0, 0, -10];
+  const goal = [40, 30, -15];
+
+  const norm = v => Math.hypot(...v);
+
+  function current(p, t) {
+    const [x, y, z] = p;
+    return [
+      0.6 * Math.sin(y / 12 + 0.1 * t),
+      0.4 * Math.cos(x / 15),
+      0.1 * Math.sin(z / 8)
+    ];
+  }
+
+  function simulate(controlled) {
+    let p = [...start];
+    let v = [0, 0, 0];
+    const path = [[...p]];
+    const distances = [norm(goal.map((g, i) => g - p[i]))];
+   let effort = 0;
+const effortHistory = [0];
+let arrivalTime = null;
+    for (let n = 0; n < duration / dt; n++) {
+      const t = n * dt;
+      let force = [0, 0, 0];
+
+      if (controlled) {
+        force = goal.map(
+          (g, i) => 0.9 * (g - p[i]) - 5 * v[i]
+        );
+
+        const magnitude = norm(force);
+        if (magnitude > maxThrust) {
+          force = force.map(f => f * maxThrust / magnitude);
+        }
+      }
+
+      const u = current(p, t);
+      const acceleration = force.map(
+        (f, i) => (f - drag * (v[i] - u[i])) / mass
+      );
+
+      v = v.map((value, i) => value + acceleration[i] * dt);
+      p = p.map((value, i) => value + v[i] * dt);
+
+      effort += force.reduce((s, f) => s + f * f, 0) * dt;
+effortHistory.push(effort);
+path.push([...p]);
+
+      const d = norm(goal.map((g, i) => g - p[i]));
+      distances.push(d);
+
+      if (controlled && d < 1) {
+        arrivalTime = (n + 1) * dt;
+        break;
+      }
+    }
+
+    return { path, distances, effort, effortHistory, arrivalTime };
+  }
+
+  const drift = simulate(false);
+  const pd = simulate(true);
+
+function timeArray(values) {
+  return values.map((_, i) => i * dt);
+}
+
+const chartLayout = {
+  paper_bgcolor: "#172338",
+  plot_bgcolor: "#172338",
+  font: { color: "#f1f5f9" },
+  margin: { l: 65, r: 25, t: 20, b: 60 },
+  xaxis: {
+    title: "Time (s)",
+    gridcolor: "#30415a"
+  },
+  yaxis: {
+    gridcolor: "#30415a"
+  },
+  legend: {
+    orientation: "h",
+    y: 1.15
+  }
+};
+
+// Distance to target
+Plotly.newPlot("distance-plot", [
+  {
+    x: timeArray(drift.distances),
+    y: drift.distances,
+    type: "scatter",
+    mode: "lines",
+    name: "Uncontrolled drift",
+    line: { color: "#fbbf24", width: 3 }
+  },
+  {
+    x: timeArray(pd.distances),
+    y: pd.distances,
+    type: "scatter",
+    mode: "lines",
+    name: "PD controller",
+    line: { color: "#67e8f9", width: 3 }
+  }
+], {
+  ...chartLayout,
+  yaxis: {
+    title: "Distance to target (m)",
+    gridcolor: "#30415a"
+  }
+}, {
+  responsive: true,
+  displaylogo: false
+});
+
+// Cumulative control effort
+Plotly.newPlot("effort-plot", [
+  {
+    x: timeArray(pd.effortHistory),
+    y: pd.effortHistory,
+    type: "scatter",
+    mode: "lines",
+    name: "PD control effort",
+    line: { color: "#a78bfa", width: 3 }
+  }
+], {
+  ...chartLayout,
+  yaxis: {
+    title: "Cumulative squared thrust (N²·s)",
+    gridcolor: "#30415a"
+  }
+}, {
+  responsive: true,
+  displaylogo: false
+});
+
+// Numerical summary
+const driftFinal = drift.distances.at(-1);
+const pdFinal = pd.distances.at(-1);
+
+document.getElementById("baseline-summary").innerHTML = `
+  <div class="table-wrap">
+    <table>
+      <tr>
+        <th>Metric</th>
+        <th>Uncontrolled</th>
+        <th>PD Controller</th>
+      </tr>
+      <tr>
+        <td>Final distance to target</td>
+        <td>${driftFinal.toFixed(2)} m</td>
+        <td>${pdFinal.toFixed(2)} m</td>
+      </tr>
+      <tr>
+        <td>Arrival time</td>
+        <td>${drift.arrivalTime === null ? "Not reached" : drift.arrivalTime.toFixed(2) + " s"}</td>
+        <td>${pd.arrivalTime === null ? "Not reached" : pd.arrivalTime.toFixed(2) + " s"}</td>
+      </tr>
+      <tr>
+        <td>Integrated squared thrust</td>
+        <td>0 N²·s</td>
+        <td>${pd.effort.toFixed(2)} N²·s</td>
+      </tr>
+    </table>
+  </div>
+`;
+
+  const plot = document.getElementById("navigation-plot");
+  const status = document.getElementById("navigation-status");
+  const play = document.getElementById("navigation-play");
+
+  const trajectory = (path, color, name) => ({
+    type: "scatter3d",
+    mode: "lines",
+    x: path.map(p => p[0]),
+    y: path.map(p => p[1]),
+    z: path.map(p => p[2]),
+    line: { color, width: 6 },
+    name
+  });
+
+  const layout = {
+    paper_bgcolor: "#172338",
+    font: { color: "#f1f5f9" },
+    margin: { l: 0, r: 0, t: 20, b: 0 },
+    scene: {
+      bgcolor: "#172338",
+      aspectmode: "data",
+      xaxis: { title: "X (m)" },
+      yaxis: { title: "Y (m)" },
+      zaxis: { title: "Z (m)" }
+    },
+    showlegend: true,
+    uirevision: "navigation-camera"
+  };
+
+  const marker = (p, color, name) => ({
+    type: "scatter3d",
+    mode: "markers",
+    x: [p[0]],
+    y: [p[1]],
+    z: [p[2]],
+    marker: { size: 7, color },
+    name
+  });
+
+  const traces = [
+    trajectory([start], "#fbbf24", "Uncontrolled drift"),
+    trajectory([start], "#67e8f9", "PD controller"),
+    marker(start, "#ffffff", "Start"),
+    marker(goal, "#4ade80", "Target")
+  ];
+
+  Plotly.newPlot(plot, traces, layout, {
+    responsive: true,
+    displaylogo: false
+  });
+
+  let timer = null;
+
+  play.addEventListener("click", () => {
+    if (timer !== null) {
+      clearInterval(timer);
+      timer = null;
+    }
+
+    let frame = 1;
+    const step = 15;
+    const maxFrames = Math.max(drift.path.length, pd.path.length);
+
+    status.textContent = "Simulation running...";
+
+    timer = setInterval(() => {
+      frame = Math.min(frame + step, maxFrames);
+
+      const driftPath = drift.path.slice(0, frame);
+      const pdPath = pd.path.slice(0, frame);
+
+      Plotly.restyle(plot, {
+        x: [driftPath.map(p => p[0])],
+        y: [driftPath.map(p => p[1])],
+        z: [driftPath.map(p => p[2])]
+      }, [0]);
+
+      Plotly.restyle(plot, {
+        x: [pdPath.map(p => p[0])],
+        y: [pdPath.map(p => p[1])],
+        z: [pdPath.map(p => p[2])]
+      }, [1]);
+
+      if (frame >= maxFrames) {
+        clearInterval(timer);
+        timer = null;
+
+        status.textContent =
+          "Simulation complete. PD arrival time: " +
+          (pd.arrivalTime === null
+            ? "not reached"
+            : pd.arrivalTime.toFixed(2) + " s") +
+          ". PD control effort: " +
+          pd.effort.toFixed(1) + " N²·s.";
+      }
+    }, 40);
+  });
+})();
 </script>
 
 </body>

@@ -3,6 +3,7 @@
 <html lang="en">
 
 <head>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -96,6 +97,104 @@
     footer {
       padding: 3rem 0;
     }
+    
+.cvae-step {
+  flex: 1 1 170px;
+  max-width: 215px;
+  min-height: 130px;
+  padding: 18px 12px;
+  background: #0d2035;
+  border: 1px solid #34516d;
+  border-radius: 12px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 7px;
+}
+
+.cvae-step strong {
+  color: #67e8f9;
+  font-size: 17px;
+}
+
+.cvae-step span {
+  color: #e6eef9;
+  font-size: 13px;
+}
+
+.cvae-step small {
+  color: #a5b6cd;
+  font-size: 12px;
+}
+
+.cvae-arrow {
+  color: #67e8f9;
+  font-size: 24px;
+}
+
+.cvae-flow {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 24px 0;
+}
+
+.cvae-node {
+  min-width: 0;
+  padding: 20px 12px;
+  border: 1px solid #34516d;
+  border-radius: 12px;
+  background: #0c1d31;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.cvae-node strong {
+  color: #67e8f9;
+  font-size: 17px;
+}
+
+.cvae-node span {
+  color: #e6eef9;
+  font-size: 13px;
+}
+
+.cvae-node small {
+  color: #a5b6cd;
+  font-size: 12px;
+}
+
+.analysis-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.analysis-controls select {
+  background: #0b1728;
+  color: #e6eef9;
+  border: 1px solid #45617d;
+  border-radius: 8px;
+  padding: 10px;
+  font-size: 15px;
+}
+
+.analysis-note {
+  font-size: 13px;
+  color: #a5b6cd;
+}
+
+@media (max-width: 700px) {
+  .cvae-flow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
   </style>
 </head>
 
@@ -122,6 +221,7 @@
     <a href="#results">Results</a>
     <a href="#limits">Limitations</a>
     <a href="#files">Files</a>
+    <a href="#deep-analysis">Scientific Analysis</a>
   </nav>
 
   <main>
@@ -203,6 +303,104 @@
 
     </section>
 
+<section id="architecture">
+
+  <h2>CVAE Architecture — Learning Thermal Fluctuations</h2>
+
+  <p>
+    A conditional variational autoencoder (CVAE) is used
+    to learn a probability distribution over synthetic
+    crystal configurations at different temperatures.
+    Rather than predicting a single atomic configuration,
+    the model generates stochastic displacement fields.
+  </p>
+
+  <div class="panel">
+
+    <h3>How the model works</h3>
+
+    <div style="display:flex;flex-wrap:wrap;gap:12px;
+                justify-content:center;align-items:center;
+                margin:25px 0;">
+
+      <div class="cvae-step">
+        <strong>Input</strong>
+        <span>Crystal displacement field</span>
+        <small>100 sites × 2 components</small>
+      </div>
+
+      <span class="cvae-arrow">→</span>
+
+      <div class="cvae-step">
+        <strong>Encoder</strong>
+        <span>Probability distribution</span>
+        <small>Latent mean and variance</small>
+      </div>
+
+      <span class="cvae-arrow">→</span>
+
+      <div class="cvae-step">
+        <strong>Latent Space</strong>
+        <span>16 dimensions</span>
+        <small>Stochastic sampling</small>
+      </div>
+
+      <span class="cvae-arrow">→</span>
+
+      <div class="cvae-step">
+        <strong>Decoder</strong>
+        <span>Generated displacement field</span>
+        <small>Conditioned on T</small>
+      </div>
+
+    </div>
+
+    <p style="text-align:center;font-size:14px;">
+      Temperature T is provided as a conditioning variable,
+      allowing the model to generate different distributions
+      of atomic displacements.
+    </p>
+
+  </div>
+
+  <h3>Training Objective</h3>
+
+  <p>
+    The variational autoencoder balances reconstruction
+    quality with regularization of the latent distribution.
+    Its objective contains a reconstruction term and a
+    Kullback–Leibler divergence term:
+  </p>
+
+  <div class="panel" style="text-align:center;overflow-x:auto;">
+    <strong>
+      L = L<sub>reconstruction</sub>
+      + β D<sub>KL</sub>(q(z|x,T) || p(z))
+    </strong>
+  </div>
+
+  <p>
+    Reconstruction encourages the decoder to reproduce
+    the input displacement fields, while KL regularization
+    constrains the latent distribution. The displayed
+    expression describes the standard CVAE objective;
+    the exact implementation is specified in the
+    accompanying training script.
+  </p>
+
+  <h3>Why use a generative model?</h3>
+
+  <p>
+    The central challenge is not simply reproducing the
+    average amplitude of atomic motion. A useful model
+    should also capture the spatial relationships between
+    neighboring lattice sites. This is tested by comparing
+    the CVAE against a variance-matched independent
+    Gaussian baseline.
+  </p>
+
+</section>
+
     <section id="results">
 
       <h2>Results</h2>
@@ -265,6 +463,234 @@
       </p>
 
     </section>
+
+<section id="deep-analysis">
+
+  <h2>CVAE Architecture & Scientific Analysis</h2>
+
+  <p>
+    The central objective is to distinguish learning
+    the amplitude of fluctuations from learning
+    spatially collective behavior.
+  </p>
+
+  <div class="panel">
+    <h3>Conditional Generative Architecture</h3>
+
+    <div class="cvae-flow">
+      <div class="cvae-node">
+        <strong>Input</strong>
+        <span>10 × 10 lattice</span>
+        <small>200 displacement components</small>
+      </div>
+
+      <div class="cvae-node">
+        <strong>Encoder</strong>
+        <span>Conditional distribution</span>
+        <small>Mean and log variance</small>
+      </div>
+
+      <div class="cvae-node">
+        <strong>Latent Space</strong>
+        <span>16 dimensions</span>
+        <small>Stochastic representation</small>
+      </div>
+
+      <div class="cvae-node">
+        <strong>Decoder</strong>
+        <span>Generated field</span>
+        <small>100 two-dimensional displacements</small>
+      </div>
+    </div>
+
+    <p>
+      Temperature conditions the generative process.
+      During training, the encoder maps a reference
+      configuration to a latent distribution. During
+      generation, the decoder produces a new displacement
+      configuration from a sampled latent variable and
+      the selected temperature.
+    </p>
+
+    <p>
+      The CVAE is trained using a variational objective
+      combining reconstruction accuracy and latent-space
+      regularization. The exact implementation is provided
+      in the accompanying Python script.
+    </p>
+  </div>
+
+  <h3>Quantitative Comparison</h3>
+
+  <p>
+    A physically useful generative model must reproduce
+    more than one observable. Mean squared displacement
+    measures fluctuation magnitude, whereas neighbor
+    correlation probes collective spatial structure.
+  </p>
+
+  <div style="overflow-x:auto;">
+    <table>
+      <thead>
+        <tr>
+          <th>Temperature</th>
+          <th>Observable</th>
+          <th>Reference</th>
+          <th>CVAE</th>
+          <th>Gaussian</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>2.0</td>
+          <td>MSD</td>
+          <td>0.490</td>
+          <td>0.484</td>
+          <td>0.492</td>
+        </tr>
+        <tr>
+          <td>2.0</td>
+          <td>Neighbor correlation</td>
+          <td>0.770</td>
+          <td>0.483</td>
+          <td>≈ 0</td>
+        </tr>
+        <tr>
+          <td>0.1</td>
+          <td>MSD</td>
+          <td>0.0245</td>
+          <td>0.184</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>5.0</td>
+          <td>MSD</td>
+          <td>1.225</td>
+          <td>1.315</td>
+          <td>—</td>
+        </tr>
+        <tr>
+          <td>5.0</td>
+          <td>Neighbor correlation</td>
+          <td>0.775</td>
+          <td>0.339</td>
+          <td>—</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p class="analysis-note">
+    Dashes indicate values not specified in this summary,
+    rather than zero measurements.
+  </p>
+
+  <h3>Interactive Observable Explorer</h3>
+
+  <p>
+    Compare the reported reference and CVAE measurements
+    at selected temperatures. The reference MSD follows
+    the synthetic construction rule MSD = 0.245T.
+    Only reported CVAE measurements are plotted;
+    no intermediate model predictions are invented.
+  </p>
+
+  <div class="panel">
+    <div class="analysis-controls">
+      <label for="analysis-temperature">
+        Select temperature
+      </label>
+
+      <select id="analysis-temperature">
+        <option value="0.1">T = 0.1 — Low temperature</option>
+        <option value="2" selected>T = 2.0 — Training range</option>
+        <option value="5">T = 5.0 — Extrapolation</option>
+      </select>
+    </div>
+
+    <div id="analysis-chart"
+         style="width:100%;height:390px;"></div>
+
+    <p id="analysis-caption"></p>
+  </div>
+
+  <h3>Scientific Finding 1 — Fluctuation Magnitude</h3>
+
+  <p>
+    At T = 2, the CVAE predicts an MSD of 0.484
+    compared with the reference value of 0.490.
+    The relative difference is approximately 1.22%.
+    However, the independent Gaussian baseline also
+    reproduces the MSD because its variance is supplied
+    directly from the reference rule.
+  </p>
+
+  <p>
+    Therefore, accurate MSD prediction alone does not
+    demonstrate that the CVAE learned collective behavior.
+  </p>
+
+  <h3>Scientific Finding 2 — Spatial Correlations</h3>
+
+  <p>
+    At T = 2, the reference neighbor correlation is 0.770,
+    while the CVAE produces 0.483. The absolute difference
+    is 0.287, corresponding to an approximately 37.3%
+    relative underestimate.
+  </p>
+
+  <p>
+    The independent Gaussian baseline has approximately
+    zero neighbor correlation. The CVAE therefore captures
+    some spatial dependence that is absent from the baseline,
+    but does not fully reproduce the reference correlations.
+  </p>
+
+  <h3>Scientific Finding 3 — Low-Temperature Behavior</h3>
+
+  <p>
+    At T = 0.1, the reference MSD is 0.0245, whereas
+    the CVAE predicts 0.184. The generated fluctuations
+    are approximately 7.51 times larger than the reference.
+  </p>
+
+  <p>
+    This reveals a substantial low-temperature error,
+    even though the temperature lies inside the nominal
+    training interval.
+  </p>
+
+  <h3>Scientific Finding 4 — Extrapolation</h3>
+
+  <p>
+    At T = 5, outside the training interval of 0.1 to 4,
+    the CVAE predicts an MSD of 1.315 versus the
+    reference value of 1.225, a relative overestimate
+    of approximately 7.35%.
+  </p>
+
+  <p>
+    Neighbor correlation decreases from the reference
+    value of 0.775 to the CVAE value of 0.339.
+    Thus, an approximately correct displacement magnitude
+    does not imply accurate extrapolation of spatial
+    correlations.
+  </p>
+
+  <div class="panel">
+    <h3>Central Research Conclusion</h3>
+    <p>
+      The CVAE learns aspects of the synthetic fluctuation
+      distribution, including useful spatial dependencies.
+      However, its ability to reproduce fluctuation
+      magnitude is substantially stronger than its ability
+      to reproduce neighbor correlations. This distinction
+      is essential when evaluating generative models
+      for collective physical phenomena.
+    </p>
+  </div>
+
+</section>
 
     <section id="limits">
 
@@ -522,6 +948,89 @@
 
   draw();
   animate();
+})();
+</script>
+
+<script>
+(function () {
+  const selector = document.getElementById(
+    "analysis-temperature"
+  );
+  const plot = document.getElementById("analysis-chart");
+  const caption = document.getElementById(
+    "analysis-caption"
+  );
+
+  if (!selector || !plot || !caption) return;
+
+  const measurements = {
+    "0.1": {
+      reference: 0.0245,
+      cvae: 0.184,
+      note: "Low-temperature test: the CVAE substantially overestimates MSD."
+    },
+    "2": {
+      reference: 0.490,
+      cvae: 0.484,
+      gaussian: 0.492,
+      note: "At T = 2, all three models have similar MSD, but their spatial correlations differ."
+    },
+    "5": {
+      reference: 1.225,
+      cvae: 1.315,
+      note: "T = 5 lies outside the training interval. The CVAE overestimates MSD."
+    }
+  };
+
+  function updateChart() {
+    const T = selector.value;
+    const result = measurements[T];
+
+    const labels = ["Reference", "CVAE"];
+    const values = [result.reference, result.cvae];
+    const colors = ["#67e8f9", "#a78bfa"];
+
+    if (result.gaussian !== undefined) {
+      labels.push("Gaussian");
+      values.push(result.gaussian);
+      colors.push("#fbbf24");
+    }
+
+    Plotly.react(plot, [{
+      type: "bar",
+      x: labels,
+      y: values,
+      marker: { color: colors },
+      text: values.map(v => v.toFixed(4)),
+      textposition: "auto",
+      hovertemplate:
+        "%{x}<br>MSD = %{y:.4f}<extra></extra>"
+    }], {
+      title: {
+        text: "Mean Squared Displacement at T = " + T,
+        font: { size: 17 }
+      },
+      paper_bgcolor: "#14243a",
+      plot_bgcolor: "#14243a",
+      font: { color: "#e6eef9" },
+      margin: { l: 65, r: 20, t: 65, b: 55 },
+      yaxis: {
+        title: "Mean Squared Displacement",
+        rangemode: "tozero",
+        gridcolor: "#30435d"
+      },
+      xaxis: { title: "Model" },
+      showlegend: false
+    }, {
+      responsive: true,
+      displaylogo: false
+    });
+
+    caption.textContent = result.note;
+  }
+
+  selector.addEventListener("change", updateChart);
+  updateChart();
 })();
 </script>
 

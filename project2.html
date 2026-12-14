@@ -218,6 +218,7 @@ footer {
 
 <nav>
   <div class="container">
+    <a href="index.html">← All Projects</a>
     <a href="#overview">Overview</a>
     <a href="#model">Physical Model</a>
     <a href="#methods">Methods</a>
@@ -232,7 +233,16 @@ footer {
 
 <section id="overview">
   <h2>01. Research Overview</h2>
-
+<div class="panel">
+  <h3>Project at a Glance</h3>
+  <p>
+    This project studies how thermal fluctuations help
+    particles escape from a metastable potential well.
+    Using numerical simulations and theoretical calculations,
+    we found that higher temperatures lead to faster escape
+    for the parameter values studied.
+  </p>
+</div>
   <p>
     Thermal fluctuations can drive particles
     out of metastable potential wells even when
@@ -292,7 +302,10 @@ footer {
 <figure>
   <img src="modelpotential.png"
        alt="Cubic potential as a function of position">
-  <figcaption>Figure 1. Model potential.</figcaption>
+  <figcaption>
+  Figure 1. The cubic potential has a well near x = 0
+  and a barrier near x = 1 for a = b = 1.
+</figcaption>
 </figure>
   <p>
     We consider an overdamped Brownian particle
@@ -341,7 +354,13 @@ footer {
 
 <section id="methods">
   <h2>03. Numerical Methods</h2>
-
+<div class="panel">
+  <h3>Tools &amp; Methods</h3>
+  <p>
+    Python · NumPy · Euler–Maruyama integration ·
+    Numerical quadrature · First-passage analysis
+  </p>
+</div>
   <h3>Euler–Maruyama Integration</h3>
 
   <p>
@@ -426,7 +445,11 @@ footer {
 <figure>
   <img src="dimensionless.png"
        alt="Dimensionless escape rate compared with theory">
-  <figcaption>Figure 2. Dimensionless escape rate.</figcaption>
+  <figcaption>
+  Figure 2. Dimensionless escape rates from simulation
+  are compared with the continuous-time integral and
+  the Kramers approximation.
+</figcaption>
 </figure>
   <div class="equation">
     \[
@@ -453,7 +476,10 @@ footer {
 <figure>
   <img src="mfpt.png"
        alt="Mean first-passage time as a function of temperature">
-  <figcaption>Figure 3. Effect of temperature on escape time.</figcaption>
+  <figcaption>
+  Figure 3. As temperature increases, the mean
+  first-passage time decreases.
+</figcaption>
 </figure>
   <p>
     With a = b = 1, the potential barrier
@@ -498,7 +524,11 @@ footer {
 <figure>
   <img src="fprate.png"
        alt="First-passage rate for different values of a and b">
-  <figcaption>Figure 4. Effect of parameters a and b.</figcaption>
+  <figcaption>
+  Figure 4. Changing a or b affects both the potential
+  barrier and the absorbing boundary, as well as the
+  first-passage rate.
+</figcaption>
 </figure>
   <p>
     At T = 0.15, varying a or b modifies
@@ -552,7 +582,10 @@ footer {
 <figure>
   <img src="survival.png"
        alt="Fraction of particles remaining in the well over time">
-  <figcaption>Figure 5. Survival fraction over time.</figcaption>
+  <figcaption>
+  Figure 5. The survival fraction decreases over time
+  as particles reach the absorbing boundary.
+</figcaption>
 </figure>
   <p>
     The survival fraction describes the

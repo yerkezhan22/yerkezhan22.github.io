@@ -1,1 +1,529 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Project 3 | Generative AI and Crystal Fluctuations</title><style>body{margin:0;background:#091321;color:#e6eef9;font:16px/1.75 system-ui,sans-serif}header{background:linear-gradient(135deg,#101e34,#163653);padding:4rem 0}main,header div,footer{width:min(1000px,90%);margin:auto}h1{font-size:clamp(2.2rem,5vw,3.5rem);line-height:1.15}h2{margin-top:3rem}h3,a{color:#67e8f9}p,li{color:#b6c5d9}nav{padding:1rem 5%;background:#0d1b2e}nav a{margin-right:1rem}figure{margin:2rem 0}img{max-width:100%;height:auto;border-radius:10px}figcaption{color:#b6c5d9;font-size:.9rem}table{border-collapse:collapse;width:100%}th,td{padding:.7rem;text-align:left;border-bottom:1px solid #30435d}th{background:#1b344f}.panel{background:#14243a;padding:1.4rem;border-radius:12px}footer{padding:3rem 0}</style></head><body><header><div><a href="index.html">← All Projects</a><p>COMPUTATIONAL PHYSICS · PROJECT 03</p><h1>Can Generative AI Learn Collective Motion in a Crystal?</h1><p>Testing a conditional variational autoencoder against synthetic temperature-dependent atomic displacements.</p></div></header><nav><a href="#question">Question</a><a href="#method">Methods</a><a href="#results">Results</a><a href="#limits">Limitations</a><a href="#files">Files</a></nav><main><section id="question"><h2>Research question</h2><div class="panel"><p>Can a generative model reproduce not only the size of thermal fluctuations but also correlations between neighboring particles?</p><p>We compare a conditional variational autoencoder (CVAE) with a simple independent Gaussian baseline. The reference consists of synthetic correlated displacements on a two-dimensional square lattice. This is a model of static snapshots, not a molecular dynamics simulation or a real material.</p></div></section><section id="method"><h2>Model and methods</h2><p>A 10 × 10 square lattice provides 100 labeled sites. For each reference snapshot, Gaussian random fields are smoothed with periodic boundaries and normalized to a fixed mean-square amplitude. Their scale grows with the square root of dimensionless temperature T, giving a mean squared displacement of 0.245T by construction. This is a controlled synthetic rule rather than a discovered physical law.</p><p>We generated 9,000 independent configurations at temperatures uniformly sampled between 0.1 and 4; 7,000 were used for training and 2,000 for validation. A probabilistic CVAE with a 16-dimensional latent variable was trained for 45 epochs. During evaluation, new decoder samples are compared with independently generated reference samples and a Gaussian baseline. The baseline is given the true temperature-dependent variance, but has no spatial correlations.</p><p>We evaluate mean squared displacement, the correlation of displacement components between neighboring lattice sites, and translational order. Each displayed point averages 1,000 new configurations. Error bars show standard errors across configurations. T = 5 is outside the training range; these are sampling uncertainties for one trained model, not uncertainty across retraining runs.</p><figure><img src="crystal-training.png" alt="Training and validation variational losses across epochs"><figcaption>Training and validation losses. Lower loss alone does not establish physical accuracy.</figcaption></figure></section><section id="results"><h2>Results</h2><figure><img src="crystal-configurations.png" alt="Reference and generated particle configurations at three temperatures"><figcaption>Examples of synthetic reference and CVAE-generated configurations. Individual stochastic samples need not match.</figcaption></figure><figure><img src="crystal-observables.png" alt="Comparison of displacement, neighbor correlation and translational order across temperatures"><figcaption>Independent reference and generated samples compared with a variance-matched Gaussian baseline. The shaded region is outside the training temperature range.</figcaption></figure><h3>What did the model learn?</h3><p>At T = 2, the reference and CVAE mean squared displacements are 0.490 and 0.484, respectively. The independent baseline also matches this quantity (0.492), because its variance was supplied by construction. Matching this one statistic is therefore not enough to demonstrate that collective behavior has been learned.</p><p>At the same temperature, the reference neighbor correlation is 0.770, compared with 0.483 for the CVAE and approximately zero for the independent baseline. The CVAE captures some correlation, but substantially underestimates it. At T = 0.1, the CVAE mean squared displacement is 0.184 versus 0.0245 for the reference, showing a pronounced low-temperature error.</p><p>At T = 5, outside the training interval, the reference mean squared displacement is 1.225 and the CVAE value is 1.315; neighbor correlations are 0.775 and 0.339. This single extrapolation point does not establish reliable extrapolation.</p></section><section id="limits"><h2>Interpretation and limitations</h2><p>The reference configurations are smoothed random fields, with no atomic forces, real units, dynamics, or material-specific parameters. Normalizing each field fixes its total displacement magnitude; the independent Gaussian baseline does not share that constraint. Neither a melting transition nor physical crystal stability can be inferred. Fixed lattice-site labels simplify learning, and a single training seed limits claims about reproducibility. The evaluation uses configurations independent of training, but temperatures inside the interval test interpolation rather than held-out temperature bands.</p><p>A useful next step is to repeat training with multiple seeds and compare against interacting-particle simulations, testing periodic pair correlations and physically motivated held-out temperature ranges.</p></section><section id="files"><h2>Reproduce the study</h2><p><a href="crystal-study.py">Python analysis and training script</a> · <a href="crystal-results.csv">Results table (CSV)</a> · <a href="crystal-cvae-weights.pt">Trained model weights</a></p><p>The script uses Python, NumPy, SciPy, Matplotlib and PyTorch. It sets random seeds; numerical results can vary across hardware and library versions.</p></section></main><footer>Computational Physics Portfolio · Project 03</footer></body></html>
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <title>Project 3 | Generative AI and Crystal Fluctuations</title>
+
+  <style>
+    body {
+      margin: 0;
+      background: #091321;
+      color: #e6eef9;
+      font: 16px/1.75 system-ui, sans-serif;
+    }
+
+    header {
+      background: linear-gradient(135deg, #101e34, #163653);
+      padding: 4rem 0;
+    }
+
+    main,
+    header div,
+    footer {
+      width: min(1000px, 90%);
+      margin: auto;
+    }
+
+    h1 {
+      font-size: clamp(2.2rem, 5vw, 3.5rem);
+      line-height: 1.15;
+    }
+
+    h2 {
+      margin-top: 3rem;
+    }
+
+    h3,
+    a {
+      color: #67e8f9;
+    }
+
+    p,
+    li {
+      color: #b6c5d9;
+    }
+
+    nav {
+      padding: 1rem 5%;
+      background: #0d1b2e;
+    }
+
+    nav a {
+      margin-right: 1rem;
+    }
+
+    figure {
+      margin: 2rem 0;
+    }
+
+    img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 10px;
+    }
+
+    figcaption {
+      color: #b6c5d9;
+      font-size: .9rem;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+    }
+
+    th,
+    td {
+      padding: .7rem;
+      text-align: left;
+      border-bottom: 1px solid #30435d;
+    }
+
+    th {
+      background: #1b344f;
+    }
+
+    .panel {
+      background: #14243a;
+      padding: 1.4rem;
+      border-radius: 12px;
+    }
+
+    footer {
+      padding: 3rem 0;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div>
+      <a href="index.html">← All Projects</a>
+
+      <p>COMPUTATIONAL PHYSICS · PROJECT 03</p>
+
+      <h1>Can Generative AI Learn Collective Motion in a Crystal?</h1>
+
+      <p>
+        Testing a conditional variational autoencoder against
+        synthetic temperature-dependent atomic displacements.
+      </p>
+    </div>
+  </header>
+
+  <nav>
+    <a href="#question">Question</a>
+    <a href="#method">Methods</a>
+    <a href="#results">Results</a>
+    <a href="#limits">Limitations</a>
+    <a href="#files">Files</a>
+  </nav>
+
+  <main>
+
+    <section id="question">
+
+      <h2>Research question</h2>
+
+      <div class="panel">
+
+        <p>
+          Can a generative model reproduce not only the size
+          of thermal fluctuations but also correlations
+          between neighboring particles?
+        </p>
+
+        <p>
+          We compare a conditional variational autoencoder
+          (CVAE) with a simple independent Gaussian baseline.
+          The reference consists of synthetic correlated
+          displacements on a two-dimensional square lattice.
+          This is a model of static snapshots, not a molecular
+          dynamics simulation or a real material.
+        </p>
+
+      </div>
+
+    </section>
+
+    <section id="method">
+
+      <h2>Model and methods</h2>
+
+      <p>
+        A 10 × 10 square lattice provides 100 labeled sites.
+        For each reference snapshot, Gaussian random fields
+        are smoothed with periodic boundaries and normalized
+        to a fixed mean-square amplitude. Their scale grows
+        with the square root of dimensionless temperature T,
+        giving a mean squared displacement of 0.245T by
+        construction. This is a controlled synthetic rule
+        rather than a discovered physical law.
+      </p>
+
+      <p>
+        We generated 9,000 independent configurations at
+        temperatures uniformly sampled between 0.1 and 4;
+        7,000 were used for training and 2,000 for validation.
+        A probabilistic CVAE with a 16-dimensional latent
+        variable was trained for 45 epochs. During evaluation,
+        new decoder samples are compared with independently
+        generated reference samples and a Gaussian baseline.
+        The baseline is given the true temperature-dependent
+        variance, but has no spatial correlations.
+      </p>
+
+      <p>
+        We evaluate mean squared displacement, the correlation
+        of displacement components between neighboring lattice
+        sites, and translational order. Each displayed point
+        averages 1,000 new configurations. Error bars show
+        standard errors across configurations. T = 5 is
+        outside the training range; these are sampling
+        uncertainties for one trained model, not uncertainty
+        across retraining runs.
+      </p>
+
+      <figure>
+        <img
+          src="crystal-training.png"
+          alt="Training and validation variational losses across epochs"
+        >
+
+        <figcaption>
+          Training and validation losses. Lower loss alone
+          does not establish physical accuracy.
+        </figcaption>
+      </figure>
+
+    </section>
+
+    <section id="results">
+
+      <h2>Results</h2>
+
+      <figure>
+        <img
+          src="crystal-configurations.png"
+          alt="Reference and generated particle configurations at three temperatures"
+        >
+
+        <figcaption>
+          Examples of synthetic reference and CVAE-generated
+          configurations. Individual stochastic samples
+          need not match.
+        </figcaption>
+      </figure>
+
+      <figure>
+        <img
+          src="crystal-observables.png"
+          alt="Comparison of displacement, neighbor correlation and translational order across temperatures"
+        >
+
+        <figcaption>
+          Independent reference and generated samples compared
+          with a variance-matched Gaussian baseline. The shaded
+          region is outside the training temperature range.
+        </figcaption>
+      </figure>
+
+      <h3>What did the model learn?</h3>
+
+      <p>
+        At T = 2, the reference and CVAE mean squared
+        displacements are 0.490 and 0.484, respectively.
+        The independent baseline also matches this quantity
+        (0.492), because its variance was supplied by
+        construction. Matching this one statistic is therefore
+        not enough to demonstrate that collective behavior
+        has been learned.
+      </p>
+
+      <p>
+        At the same temperature, the reference neighbor
+        correlation is 0.770, compared with 0.483 for the
+        CVAE and approximately zero for the independent
+        baseline. The CVAE captures some correlation, but
+        substantially underestimates it. At T = 0.1, the CVAE
+        mean squared displacement is 0.184 versus 0.0245
+        for the reference, showing a pronounced
+        low-temperature error.
+      </p>
+
+      <p>
+        At T = 5, outside the training interval, the reference
+        mean squared displacement is 1.225 and the CVAE value
+        is 1.315; neighbor correlations are 0.775 and 0.339.
+        This single extrapolation point does not establish
+        reliable extrapolation.
+      </p>
+
+    </section>
+
+    <section id="limits">
+
+<section id="interactive-lattice">
+  <h2>Interactive Crystal Lattice Explorer</h2>
+
+  <p>
+    Explore how temperature changes the amplitude of
+    atomic displacements in a two-dimensional lattice.
+    This visualization illustrates thermally driven
+    fluctuations and spatially correlated motion.
+  </p>
+
+  <div class="panel" style="padding:24px;">
+    <div style="display:flex;gap:25px;flex-wrap:wrap;align-items:center;">
+      <label style="color:#e2e8f0;">
+        Temperature:
+        <strong id="crystal-temp-value">2.0</strong>
+        <input type="range" id="crystal-temperature"
+               min="0.5" max="5" step="0.1" value="2"
+               style="display:block;width:220px;margin-top:10px;">
+      </label>
+
+      <button id="crystal-play" type="button">Pause</button>
+      <button id="crystal-reset" type="button">Reset</button>
+    </div>
+
+    <canvas id="crystal-canvas"
+            width="760" height="540"
+            style="display:block;width:100%;max-width:760px;
+                   margin:20px auto;border-radius:12px;
+                   background:#0b1728;"></canvas>
+
+    <p id="crystal-status" style="text-align:center;">
+      Thermal fluctuations at T = 2.0
+    </p>
+  </div>
+
+  <p style="font-size:13px;opacity:0.8;">
+    Illustrative correlated stochastic motion.
+    This animation is not sampled from the trained CVAE
+    and is not used to calculate the reported results.
+  </p>
+</section>
+
+      <h2>Interpretation and limitations</h2>
+
+      <p>
+        The reference configurations are smoothed random
+        fields, with no atomic forces, real units, dynamics,
+        or material-specific parameters. Normalizing each
+        field fixes its total displacement magnitude; the
+        independent Gaussian baseline does not share that
+        constraint. Neither a melting transition nor physical
+        crystal stability can be inferred. Fixed lattice-site
+        labels simplify learning, and a single training seed
+        limits claims about reproducibility. The evaluation
+        uses configurations independent of training, but
+        temperatures inside the interval test interpolation
+        rather than held-out temperature bands.
+      </p>
+
+      <p>
+        A useful next step is to repeat training with multiple
+        seeds and compare against interacting-particle
+        simulations, testing periodic pair correlations
+        and physically motivated held-out temperature ranges.
+      </p>
+
+    </section>
+
+    <section id="files">
+
+      <h2>Reproduce the study</h2>
+
+      <p>
+        <a href="crystal-study.py">
+          Python analysis and training script
+        </a>
+        ·
+        <a href="crystal-results.csv">
+          Results table (CSV)
+        </a>
+        ·
+        <a href="crystal-cvae-weights.pt">
+          Trained model weights
+        </a>
+      </p>
+
+      <p>
+        The script uses Python, NumPy, SciPy, Matplotlib
+        and PyTorch. It sets random seeds; numerical
+        results can vary across hardware and library versions.
+      </p>
+
+    </section>
+
+  </main>
+
+  <footer>
+    Computational Physics Portfolio · Project 03
+  </footer>
+
+<script>
+(function () {
+  const canvas = document.getElementById("crystal-canvas");
+  const slider = document.getElementById("crystal-temperature");
+  const value = document.getElementById("crystal-temp-value");
+  const play = document.getElementById("crystal-play");
+  const reset = document.getElementById("crystal-reset");
+  const status = document.getElementById("crystal-status");
+
+  if (!canvas || !slider || !value || !play || !reset || !status) return;
+
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const N = 10;
+  const spacing = 43;
+  const originX = (canvas.width - (N - 1) * spacing) / 2;
+  const originY = (canvas.height - (N - 1) * spacing) / 2;
+
+  let temperature = 2;
+  let running = true;
+  let time = 0;
+  let animationId = null;
+
+  const atoms = [];
+
+  for (let row = 0; row < N; row++) {
+    for (let col = 0; col < N; col++) {
+      atoms.push({
+        x: originX + col * spacing,
+        y: originY + row * spacing,
+        phaseX: Math.random() * Math.PI * 2,
+        phaseY: Math.random() * Math.PI * 2
+      });
+    }
+  }
+
+  function displacement(atom, t) {
+    const amplitude = 3.2 * Math.sqrt(temperature);
+
+    const collectiveX =
+      Math.sin(t * 1.3 + atom.y * 0.012);
+    const collectiveY =
+      Math.cos(t * 1.1 + atom.x * 0.012);
+
+    const localX =
+      Math.sin(t * 2.6 + atom.phaseX);
+    const localY =
+      Math.cos(t * 2.3 + atom.phaseY);
+
+    return {
+      x: amplitude * (0.65 * collectiveX + 0.35 * localX),
+      y: amplitude * (0.65 * collectiveY + 0.35 * localY)
+    };
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = "#0b1728";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    const positions = atoms.map(atom => {
+      const d = displacement(atom, time);
+      return { x: atom.x + d.x, y: atom.y + d.y };
+    });
+
+    ctx.strokeStyle = "rgba(103,232,249,0.18)";
+    ctx.lineWidth = 1;
+
+    for (let r = 0; r < N; r++) {
+      for (let c = 0; c < N; c++) {
+        const i = r * N + c;
+
+        if (c < N - 1) {
+          const j = i + 1;
+          ctx.beginPath();
+          ctx.moveTo(positions[i].x, positions[i].y);
+          ctx.lineTo(positions[j].x, positions[j].y);
+          ctx.stroke();
+        }
+
+        if (r < N - 1) {
+          const j = i + N;
+          ctx.beginPath();
+          ctx.moveTo(positions[i].x, positions[i].y);
+          ctx.lineTo(positions[j].x, positions[j].y);
+          ctx.stroke();
+        }
+      }
+    }
+
+    atoms.forEach((atom, i) => {
+      ctx.beginPath();
+      ctx.arc(atom.x, atom.y, 2, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(255,255,255,0.18)";
+      ctx.fill();
+
+      const p = positions[i];
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+      ctx.fillStyle = "#67e8f9";
+      ctx.shadowColor = "#67e8f9";
+      ctx.shadowBlur = 9;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    });
+
+    ctx.fillStyle = "#cbd5e1";
+    ctx.font = "15px sans-serif";
+    ctx.fillText("10 × 10 crystal lattice", 22, 32);
+    ctx.fillText("T = " + temperature.toFixed(1), 22, 55);
+  }
+
+  function animate() {
+    if (!running) return;
+
+    time += 0.025;
+    draw();
+    animationId = requestAnimationFrame(animate);
+  }
+
+  slider.addEventListener("input", () => {
+    temperature = Number(slider.value);
+    value.textContent = temperature.toFixed(1);
+    status.textContent =
+      "Thermal fluctuations at T = " + temperature.toFixed(1);
+    draw();
+  });
+
+  play.addEventListener("click", () => {
+    running = !running;
+
+    if (running) {
+      play.textContent = "Pause";
+      animate();
+    } else {
+      play.textContent = "Play";
+      cancelAnimationFrame(animationId);
+    }
+  });
+
+  reset.addEventListener("click", () => {
+    time = 0;
+    temperature = 2;
+    slider.value = "2";
+    value.textContent = "2.0";
+    status.textContent = "Thermal fluctuations at T = 2.0";
+    draw();
+  });
+
+  draw();
+  animate();
+})();
+</script>
+
+</body>
+</html>

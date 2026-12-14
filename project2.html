@@ -1,0 +1,643 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Project 2 | Thermally Activated Escape</title>
+
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+<style>
+:root {
+  --bg: #091321;
+  --panel: #14243a;
+  --text: #e6eef9;
+  --muted: #a5b6cd;
+  --accent: #67e8f9;
+  --border: #30435d;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont,
+               "Segoe UI", sans-serif;
+  line-height: 1.75;
+}
+
+.container {
+  width: min(1050px, 92%);
+  margin: auto;
+}
+
+header {
+  padding: 80px 0 65px;
+  background: linear-gradient(135deg,
+              #101e34, #163653, #091321);
+  border-bottom: 1px solid var(--border);
+}
+
+.eyebrow {
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+h1 {
+  font-size: clamp(35px, 5vw, 58px);
+  line-height: 1.16;
+  margin: 18px 0;
+}
+
+h2 {
+  font-size: 29px;
+  margin-top: 55px;
+  color: #f1f7ff;
+}
+
+h3 {
+  font-size: 21px;
+  color: var(--accent);
+  margin-top: 30px;
+}
+
+p { color: var(--muted); }
+
+.lead {
+  max-width: 800px;
+  font-size: 19px;
+}
+
+a { color: var(--accent); }
+
+nav {
+  background: #0d1b2e;
+  border-bottom: 1px solid var(--border);
+  padding: 15px 0;
+}
+
+nav .container {
+  display: flex;
+  gap: 22px;
+  flex-wrap: wrap;
+}
+
+nav a {
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: 26px;
+  margin: 25px 0;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,
+                         minmax(210px, 1fr));
+  gap: 15px;
+  margin: 30px 0;
+}
+
+.metric {
+  background: #152a42;
+  border: 1px solid var(--border);
+  padding: 22px;
+  border-radius: 12px;
+}
+
+.metric strong {
+  display: block;
+  font-size: 30px;
+  color: var(--accent);
+}
+
+.metric span {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.equation {
+  overflow-x: auto;
+  text-align: center;
+  padding: 20px 8px;
+  margin: 20px 0;
+  background: #0d1b2e;
+  border-radius: 10px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin: 25px 0;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+th, td {
+  border-bottom: 1px solid var(--border);
+  padding: 13px 15px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+th {
+  background: #1b344f;
+  color: #eaf5ff;
+}
+
+td { color: var(--muted); }
+
+figure { margin: 35px 0; }
+
+figure img {
+  display: block;
+  width: 100%;
+  max-width: 790px;
+  margin: auto;
+  border-radius: 12px;
+}
+
+figcaption {
+  color: var(--muted);
+  font-size: 13px;
+  text-align: center;
+  margin-top: 12px;
+}
+
+footer {
+  border-top: 1px solid var(--border);
+  margin-top: 65px;
+  padding: 30px 0;
+  color: var(--muted);
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="container">
+    <div class="eyebrow">
+      Computational Physics · Project 02
+    </div>
+
+    <h1>Thermally Activated Escape</h1>
+
+    <p class="lead">
+      Effects of Temperature, Barrier Height,
+      and Well Curvature
+    </p>
+
+    <p>
+      A numerical investigation of stochastic
+      first-passage dynamics in a metastable
+      potential using overdamped Langevin
+      simulations, exact integral benchmarks,
+      and Kramers escape-rate theory.
+    </p>
+  </div>
+</header>
+
+<nav>
+  <div class="container">
+    <a href="#overview">Overview</a>
+    <a href="#model">Physical Model</a>
+    <a href="#methods">Methods</a>
+    <a href="#theory">Theory</a>
+    <a href="#results">Results</a>
+    <a href="#discussion">Discussion</a>
+    <a href="#conclusions">Conclusions</a>
+  </div>
+</nav>
+
+<main class="container">
+
+<section id="overview">
+  <h2>01. Research Overview</h2>
+
+  <p>
+    Thermal fluctuations can drive particles
+    out of metastable potential wells even when
+    their thermal energy is smaller than the
+    potential barrier. This phenomenon appears
+    in chemical reaction kinetics, stochastic
+    transport, and activated processes.
+  </p>
+
+  <p>
+    This project investigates how temperature
+    and the parameters of a cubic metastable
+    potential influence the mean first-passage
+    time (MFPT). Numerical simulations are
+    compared with an independent continuous-time
+    integral calculation and the asymptotic
+    Kramers approximation.
+  </p>
+
+  <div class="grid">
+    <div class="metric">
+      <strong>10,000</strong>
+      <span>Trajectories per main parameter set</span>
+    </div>
+
+    <div class="metric">
+      <strong>8</strong>
+      <span>Cubic-potential parameter sets</span>
+    </div>
+
+    <div class="metric">
+      <strong>0.01</strong>
+      <span>Main simulation time step</span>
+    </div>
+
+    <div class="metric">
+      <strong>4.85×</strong>
+      <span>MFPT reduction across temperature sweep</span>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Research Questions</h3>
+    <p>
+      How does temperature affect the escape rate?
+      How do changes in the potential parameters
+      influence first-passage dynamics?
+      How accurately do the exact first-passage
+      integral and Kramers theory predict the
+      numerical results?
+    </p>
+  </div>
+</section>
+
+<section id="model">
+  <h2>02. Physical Model</h2>
+
+  <p>
+    We consider an overdamped Brownian particle
+    moving in a one-dimensional cubic metastable
+    potential.
+  </p>
+
+  <div class="equation">
+    \[
+    U(x)=\frac{a}{2}x^2-\frac{b}{3}x^3
+    \]
+  </div>
+
+  <p>
+    The stable minimum is located at x = 0,
+    while the potential barrier is located at
+    x = a/b. The barrier height is
+  </p>
+
+  <div class="equation">
+    \[
+    \Delta U=\frac{a^3}{6b^2}
+    \]
+  </div>
+
+  <p>
+    The stochastic dynamics follow the
+    overdamped Langevin equation:
+  </p>
+
+  <div class="equation">
+    \[
+    dx=-\frac{U'(x)}{\gamma}\,dt+
+    \sqrt{\frac{2k_BT}{\gamma}}\,dW_t
+    \]
+  </div>
+
+  <p>
+    We use nondimensional units with
+    gamma = 1 and kB = 1.
+    The particle starts at x = 0 and escapes
+    when it first reaches the absorbing boundary
+    L = 1.5a/b.
+  </p>
+</section>
+
+<section id="methods">
+  <h2>03. Numerical Methods</h2>
+
+  <h3>Euler–Maruyama Integration</h3>
+
+  <p>
+    The Langevin equation is integrated using
+    the Euler–Maruyama method:
+  </p>
+
+  <div class="equation">
+    \[
+    x_{n+1}=x_n+
+    (-ax_n+bx_n^2)\Delta t+
+    \sqrt{2T\Delta t}\,Z_n
+    \]
+  </div>
+
+  <p>
+    Each main experiment uses 10,000 independent
+    trajectories with a time step of 0.01 and
+    a maximum simulated time of 1,000.
+    Escape is detected at discrete time steps.
+  </p>
+
+  <h3>Measured Quantities</h3>
+
+  <div class="equation">
+    \[
+    \mathrm{MFPT}=\frac{1}{N}
+    \sum_{i=1}^{N}t_i
+    \qquad
+    k_{\mathrm{FP}}=\frac{1}{\mathrm{MFPT}}
+    \]
+  </div>
+
+  <p>
+    We calculate the mean first-passage time,
+    its standard error, and the corresponding
+    inverse-MFPT rate. All main cubic-potential
+    trajectories escaped before the cutoff.
+  </p>
+</section>
+
+<section id="theory">
+  <h2>04. Theoretical Framework</h2>
+
+  <h3>Continuous-Time First-Passage Benchmark</h3>
+
+  <div class="equation">
+    \[
+    \tau(0)=\frac{1}{T}
+    \int_0^L e^{U(y)/T}
+    \left[
+    \int_{-\infty}^{y}
+    e^{-U(z)/T}\,dz
+    \right]dy
+    \]
+  </div>
+
+  <p>
+    This integral is evaluated numerically
+    using 50,001 grid points. It provides
+    an independent continuous-time benchmark
+    for the stochastic simulations.
+  </p>
+
+  <h3>Kramers Escape Rate</h3>
+
+  <div class="equation">
+    \[
+    k_K\approx\frac{a}{2\pi\gamma}
+    \exp\left(-\frac{\Delta U}{k_BT}\right)
+    \]
+  </div>
+
+  <p>
+    Kramers theory is an asymptotic
+    high-barrier approximation. The parameter
+    values examined here are not deeply in
+    that regime, so deviations are expected.
+  </p>
+
+  <h3>Dimensionless Scaling</h3>
+
+  <div class="equation">
+    \[
+    \theta=\frac{\Delta U}{k_BT}
+    =\frac{a^3}{6b^2k_BT}
+    \]
+  </div>
+
+  <p>
+    For the cubic family with consistently
+    scaled initial conditions and absorbing
+    boundary, the dimensionless escape
+    dynamics depend on the single parameter
+    theta. This allows the eight cubic
+    simulations to be compared on a common
+    dimensionless curve.
+  </p>
+</section>
+
+<section id="results">
+  <h2>05. Numerical Results</h2>
+
+  <h3>Experiment A — Temperature Dependence</h3>
+
+  <p>
+    With a = b = 1, the potential barrier
+    and absorbing boundary remain fixed.
+    Increasing temperature from 0.075 to
+    0.20 reduces the measured MFPT from
+    65.19 to 13.43.
+  </p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Temperature</th>
+          <th>MFPT ± SE</th>
+          <th>Rate</th>
+          <th>Exact MFPT</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>0.075</td><td>65.19 ± 0.63</td>
+          <td>0.0153</td><td>64.67</td>
+        </tr>
+        <tr>
+          <td>0.100</td><td>36.41 ± 0.34</td>
+          <td>0.0275</td><td>36.26</td>
+        </tr>
+        <tr>
+          <td>0.150</td><td>19.64 ± 0.18</td>
+          <td>0.0509</td><td>19.12</td>
+        </tr>
+        <tr>
+          <td>0.200</td><td>13.43 ± 0.12</td>
+          <td>0.0745</td><td>13.15</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Experiment B — Potential Parameters</h3>
+
+  <p>
+    At T = 0.15, varying a or b modifies
+    the potential barrier and absorbing
+    boundary as well as the curvature.
+    Therefore these experiments measure
+    coupled effects rather than isolated
+    curvature changes.
+  </p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Case</th><th>a</th><th>b</th>
+          <th>Barrier</th><th>MFPT ± SE</th>
+          <th>Rate</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>A1</td><td>0.8</td><td>1.0</td>
+          <td>0.085</td><td>11.00 ± 0.10</td>
+          <td>0.0909</td>
+        </tr>
+        <tr>
+          <td>Reference</td><td>1.0</td><td>1.0</td>
+          <td>0.167</td><td>19.64 ± 0.18</td>
+          <td>0.0509</td>
+        </tr>
+        <tr>
+          <td>A2</td><td>1.2</td><td>1.0</td>
+          <td>0.288</td><td>39.76 ± 0.38</td>
+          <td>0.0252</td>
+        </tr>
+        <tr>
+          <td>B1</td><td>1.0</td><td>0.8</td>
+          <td>0.260</td><td>39.08 ± 0.37</td>
+          <td>0.0256</td>
+        </tr>
+        <tr>
+          <td>B2</td><td>1.0</td><td>1.2</td>
+          <td>0.116</td><td>12.34 ± 0.11</td>
+          <td>0.0810</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3>Experiment C — First-Passage Distribution</h3>
+
+  <p>
+    The survival fraction describes the
+    proportion of trajectories that have
+    not yet reached the absorbing boundary.
+    It provides information beyond the
+    average first-passage time.
+  </p>
+
+  <h3>Experiment D — Harmonic Limit</h3>
+
+  <p>
+    For b = 0, the potential becomes harmonic.
+    In a separate control simulation with
+    a = 1, T = 0.15, and L = 1.5, only
+    4,543 of 10,000 particles crossed
+    the boundary before time 1,000.
+  </p>
+
+  <p>
+    The exact integral predicts an MFPT of
+    1,272.55. The mean among escaped particles
+    alone is not an unbiased estimate of
+    the full first-passage time because
+    many trajectories remain censored.
+  </p>
+</section>
+
+<section id="discussion">
+  <h2>06. Discussion & Limitations</h2>
+
+  <div class="panel">
+    <h3>Key Physical Interpretation</h3>
+    <p>
+      Increasing temperature accelerates
+      first-passage escape in the tested
+      metastable potential. The independent
+      continuous-time integral closely
+      tracks the simulated mean passage
+      times, while Kramers theory offers
+      an approximate rate prediction.
+    </p>
+  </div>
+
+  <p>
+    The model is one-dimensional and
+    overdamped, with noninteracting particles
+    and constant friction and temperature.
+    The cubic potential is a local metastable
+    model rather than a globally confining
+    equilibrium potential.
+  </p>
+
+  <p>
+    The largest dimensionless barrier in
+    the completed cubic runs is 2.22.
+    A deeper high-barrier test would require
+    longer simulations or rare-event methods.
+    Reported standard errors do not account
+    for systematic time-discretization bias.
+  </p>
+</section>
+
+<section id="conclusions">
+  <h2>07. Conclusions</h2>
+
+  <p>
+    This project demonstrates how thermal
+    fluctuations and potential geometry
+    control stochastic first-passage dynamics.
+    The temperature sweep confirms faster
+    escape at higher thermal noise levels
+    for the chosen metastable well.
+  </p>
+
+  <p>
+    Dimensionless scaling organizes the
+    cubic simulations through the ratio
+    of barrier height to thermal energy.
+    Independent continuous-time integration
+    provides a useful numerical benchmark,
+    while the harmonic control highlights
+    the importance of censored trajectories.
+  </p>
+
+  <h3>References</h3>
+
+  <p>
+    H. A. Kramers, Physica 7, 284–304 (1940).
+    <br>
+    P. Hänggi, P. Talkner, and M. Borkovec,
+    Reviews of Modern Physics 62, 251–341 (1990).
+    <br>
+    A. Berezhkovskii and A. Szabo,
+    Journal of Chemical Physics 150, 054106 (2019).
+  </p>
+</section>
+
+</main>
+
+<footer>
+  <div class="container">
+    Computational Physics Portfolio · Project 02
+  </div>
+</footer>
+
+</body>
+</html>

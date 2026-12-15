@@ -8,7 +8,7 @@
 <title>Project 2 | Thermally Activated Escape</title>
 
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
-
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 <style>
 :root {
   --bg: #091321;
@@ -188,6 +188,100 @@ footer {
   color: var(--muted);
 }
 
+.sim-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 22px;
+  margin: 24px 0;
+}
+
+.sim-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.sim-controls input {
+  width: 190px;
+  accent-color: var(--accent);
+}
+
+.sim-controls button {
+  background: #163653;
+  color: var(--text);
+  border: 1px solid var(--accent);
+  border-radius: 9px;
+  padding: 11px 18px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.sim-controls button:hover {
+  background: #235477;
+}
+
+#potential-canvas,
+#langevin-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #0b1728;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.sim-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.sim-stats > div {
+  padding: 15px;
+  border-radius: 9px;
+  background: #102039;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.sim-stats strong {
+  display: block;
+  color: var(--accent);
+  font-size: 21px;
+  margin-top: 5px;
+}
+
+.sim-note {
+  font-size: 13px;
+  margin-top: 20px;
+}
+
+@media (max-width: 650px) {
+  .sim-stats {
+    grid-template-columns: 1fr;
+  }
+}
+
+.comparison-chart {
+  width: 100%;
+  height: 440px;
+  margin: 25px 0 40px;
+}
+
+#theory-comparison .panel {
+  margin-top: 25px;
+}
+
+@media (max-width: 650px) {
+  .comparison-chart {
+    height: 360px;
+  }
+}
+
 </style>
 </head>
 
@@ -224,6 +318,8 @@ footer {
     <a href="#methods">Methods</a>
     <a href="#theory">Theory</a>
     <a href="#results">Results</a>
+    <a href="#interactive-experiments">Interactive Experiments</a>
+    <a href="#theory-comparison">Theory Comparison</a>
     <a href="#discussion">Discussion</a>
     <a href="#conclusions">Conclusions</a>
   </div>
@@ -469,6 +565,129 @@ footer {
   </p>
 </section>
 
+<section id="interactive-experiments">
+
+  <h2>05. Interactive Stochastic Experiments</h2>
+
+  <p>
+    Explore how the geometry of a metastable potential
+    and thermal fluctuations influence stochastic escape.
+    The simulations use the same overdamped Langevin
+    equation as the numerical study.
+  </p>
+
+  <div class="panel">
+
+    <h3>Interactive Potential Explorer</h3>
+
+    <p>
+      Adjust the potential parameters to explore how
+      the barrier position, barrier height, and
+      absorbing boundary change.
+    </p>
+
+    <div class="sim-controls">
+
+      <label>
+        Well curvature a:
+        <strong id="potential-a-value">1.00</strong>
+        <input id="potential-a" type="range"
+               min="0.6" max="1.4"
+               step="0.05" value="1">
+      </label>
+
+      <label>
+        Cubic coefficient b:
+        <strong id="potential-b-value">1.00</strong>
+        <input id="potential-b" type="range"
+               min="0.6" max="1.4"
+               step="0.05" value="1">
+      </label>
+
+    </div>
+
+    <canvas id="potential-canvas"
+            width="900" height="420"></canvas>
+
+    <div class="sim-stats">
+      <div>
+        Barrier position
+        <strong id="barrier-position">1.000</strong>
+      </div>
+      <div>
+        Barrier height
+        <strong id="barrier-height">0.1667</strong>
+      </div>
+      <div>
+        Absorbing boundary
+        <strong id="absorbing-boundary">1.500</strong>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="panel">
+
+    <h3>Live Langevin Barrier Crossing</h3>
+
+    <p>
+      Watch an overdamped Brownian particle evolve
+      in the selected cubic potential. The particle
+      starts at x = 0 and escapes when it first
+      reaches the absorbing boundary L = 1.5a/b.
+    </p>
+
+    <div class="sim-controls">
+
+      <label>
+        Temperature T:
+        <strong id="langevin-temp-value">0.15</strong>
+        <input id="langevin-temp" type="range"
+               min="0.05" max="0.40"
+               step="0.01" value="0.15">
+      </label>
+
+      <button id="langevin-start" type="button">
+        Start Simulation
+      </button>
+
+      <button id="langevin-reset" type="button">
+        Reset
+      </button>
+
+    </div>
+
+    <canvas id="langevin-canvas"
+            width="900" height="420"></canvas>
+
+    <div class="sim-stats">
+      <div>
+        Simulation time
+        <strong id="langevin-time">0.00</strong>
+      </div>
+      <div>
+        Particle position
+        <strong id="langevin-position">0.000</strong>
+      </div>
+      <div>
+        Status
+        <strong id="langevin-status">Ready</strong>
+      </div>
+    </div>
+
+    <p class="sim-note">
+      Each run is one stochastic realization using
+      Euler-Maruyama integration with dt = 0.01.
+      The animated display accelerates simulated time.
+      Individual escape times vary between runs and
+      should not be interpreted as the mean first-passage
+      time of an ensemble.
+    </p>
+
+  </div>
+
+</section>
+
 <section id="results">
   <h2>05. Numerical Results</h2>
 
@@ -614,6 +833,119 @@ footer {
   </p>
 </section>
 
+<section id="theory-comparison">
+
+  <h2>07. Interactive Theory vs Simulation</h2>
+
+  <p>
+    We compare the measured mean first-passage times
+    with an independent continuous-time integral
+    benchmark and the asymptotic Kramers approximation.
+    The comparison uses the temperature sweep with
+    a = b = 1 and an absorbing boundary at L = 1.5.
+  </p>
+
+  <div class="panel">
+
+    <h3>Mean First-Passage Time vs Temperature</h3>
+
+    <p>
+      Select or hide individual curves using the legend.
+      Hover over each point to inspect the numerical
+      values. Error bars represent the reported
+      standard errors of the simulated mean.
+    </p>
+
+    <div id="mfpt-comparison-chart"
+         class="comparison-chart"></div>
+
+    <h3>Escape Rate vs Temperature</h3>
+
+    <p>
+      Escape rates are defined as the inverse of
+      the mean first-passage time. Kramers theory
+      predicts an asymptotic rate and is included
+      to illustrate its limitations outside the
+      high-barrier regime.
+    </p>
+
+    <div id="rate-comparison-chart"
+         class="comparison-chart"></div>
+
+  </div>
+
+  <h3>Quantitative Agreement with the Exact Benchmark</h3>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Temperature</th>
+          <th>Simulation MFPT</th>
+          <th>Exact MFPT</th>
+          <th>Relative Difference</th>
+        </tr>
+      </thead>
+      <tbody id="theory-error-table"></tbody>
+    </table>
+  </div>
+
+  <div class="panel">
+
+    <h3>Scientific Interpretation</h3>
+
+    <p>
+      The continuous-time first-passage integral
+      agrees closely with the Euler-Maruyama
+      simulations across the investigated
+      temperatures. This agreement supports
+      the numerical implementation and the
+      physical interpretation of thermally
+      activated escape.
+    </p>
+
+    <p>
+      Kramers theory is based on a high-barrier,
+      weak-noise approximation. For the reference
+      cubic potential, the dimensionless barrier
+      height is Delta U / T = 1/(6T).
+      Over the temperature sweep this ratio
+      ranges from approximately 2.22 to 0.83.
+    </p>
+
+    <p>
+      These values are not deeply in the
+      high-barrier regime. Consequently,
+      Kramers theory should not be expected
+      to reproduce the exact first-passage
+      rate quantitatively.
+    </p>
+
+    <p>
+      The agreement between simulation and the
+      integral benchmark is more meaningful
+      for validating the present calculations
+      than agreement with an asymptotic formula
+      outside its principal regime of validity.
+    </p>
+
+    <h3>Sources of Numerical Error</h3>
+
+    <p>
+      Differences between the simulations and
+      the continuous-time benchmark may arise
+      from finite time-step effects, discrete
+      detection of boundary crossings, and
+      finite-sample statistical fluctuations.
+      The reported standard errors quantify
+      sampling uncertainty, but not systematic
+      integration bias.
+    </p>
+
+  </div>
+
+</section>
+
 <section id="discussion">
   <h2>06. Discussion & Limitations</h2>
 
@@ -650,26 +982,117 @@ footer {
 </section>
 
 <section id="conclusions">
-  <h2>07. Conclusions</h2>
+  
+<h2>09. Conclusions</h2>
+
+<div class="panel">
+
+  <h3>Summary of Key Findings</h3>
 
   <p>
-    This project demonstrates how thermal
-    fluctuations and potential geometry
-    control stochastic first-passage dynamics.
-    The temperature sweep confirms faster
-    escape at higher thermal noise levels
-    for the chosen metastable well.
+    This project investigated thermally activated
+    escape from a metastable cubic potential using
+    overdamped Langevin dynamics, Euler-Maruyama
+    simulations, an independent first-passage
+    integral, and Kramers escape-rate theory.
   </p>
 
   <p>
-    Dimensionless scaling organizes the
-    cubic simulations through the ratio
-    of barrier height to thermal energy.
-    Independent continuous-time integration
-    provides a useful numerical benchmark,
-    while the harmonic control highlights
-    the importance of censored trajectories.
+    The numerical results demonstrate that thermal
+    fluctuations strongly influence escape dynamics.
+    For the reference potential (a = b = 1),
+    increasing temperature from T = 0.075 to
+    T = 0.20 reduced the mean first-passage time
+    from 65.19 to 13.43, corresponding to an
+    approximately 4.85-fold acceleration of escape.
   </p>
+
+  <p>
+    The continuous-time first-passage integral
+    closely reproduced the numerical results.
+    Across the four investigated temperatures,
+    the relative differences between simulated
+    and integral MFPT values remained below 3%.
+    This provides an independent consistency
+    check of the numerical approach.
+  </p>
+
+  <p>
+    Changes in the cubic potential parameters
+    significantly affected escape rates. However,
+    varying these parameters simultaneously
+    modifies barrier height, curvature, and the
+    absorbing boundary. Therefore, the observed
+    differences cannot be attributed to a single
+    geometric property.
+  </p>
+
+  <h3>Theoretical Insights</h3>
+
+  <p>
+    Dimensionless analysis showed that the cubic
+    escape problem can be organized using the
+    ratio of barrier height to thermal energy,
+    Delta U / T. This provides a common framework
+    for comparing simulations with different
+    potential parameters.
+  </p>
+
+  <p>
+    The Kramers approximation captured the
+    qualitative role of thermal activation,
+    but its high-barrier assumptions were not
+    fully satisfied in the investigated regime.
+    The independent first-passage integral
+    therefore provided the more appropriate
+    quantitative benchmark.
+  </p>
+
+  <p>
+    The harmonic control experiment also
+    demonstrated the importance of censored
+    trajectories: only 4,543 out of 10,000
+    particles escaped within the observation
+    window. This illustrates why averaging
+    only successful escapes can bias estimates
+    of first-passage statistics.
+  </p>
+
+  <h3>Limitations and Future Directions</h3>
+
+  <p>
+    The present model assumes one-dimensional
+    overdamped motion, constant friction,
+    and noninteracting particles. Finite
+    time-step effects and limited simulation
+    duration may introduce systematic errors
+    not captured by sampling standard errors.
+  </p>
+
+  <p>
+    Future work could investigate convergence
+    with decreasing time step, extend the
+    simulations into the high-barrier regime,
+    and apply rare-event sampling methods
+    to estimate longer escape times efficiently.
+  </p>
+
+  <h3>Final Takeaway</h3>
+
+  <p>
+    Thermally activated escape is governed
+    by the interplay between stochastic
+    fluctuations and potential geometry.
+    Combining numerical trajectories,
+    independent integral benchmarks,
+    and asymptotic theory provides a
+    more reliable understanding of
+    first-passage dynamics than any
+    single method alone.
+  </p>
+
+</div>
+
 <div class="panel">
   <h3>Full Project Report</h3>
   <p>
@@ -701,6 +1124,525 @@ footer {
     Computational Physics Portfolio · Project 02
   </div>
 </footer>
+
+<script>
+(function () {
+
+  const aSlider = document.getElementById("potential-a");
+  const bSlider = document.getElementById("potential-b");
+  const tempSlider = document.getElementById("langevin-temp");
+
+  const potentialCanvas =
+    document.getElementById("potential-canvas");
+
+  const langevinCanvas =
+    document.getElementById("langevin-canvas");
+
+  const startButton =
+    document.getElementById("langevin-start");
+
+  const resetButton =
+    document.getElementById("langevin-reset");
+
+  const pctx = potentialCanvas.getContext("2d");
+  const lctx = langevinCanvas.getContext("2d");
+
+  const dt = 0.01;
+
+  let x = 0;
+  let time = 0;
+  let running = false;
+  let escaped = false;
+  let animationId = null;
+
+  let a = 1;
+  let b = 1;
+  let T = 0.15;
+
+  function potential(x) {
+    return 0.5 * a * x * x -
+           (b / 3) * x * x * x;
+  }
+
+  function randomNormal() {
+    const u = Math.max(Math.random(), 1e-12);
+    const v = Math.random();
+
+    return Math.sqrt(-2 * Math.log(u)) *
+           Math.cos(2 * Math.PI * v);
+  }
+
+  function parameters() {
+    return {
+      barrier: a / b,
+      height: a * a * a / (6 * b * b),
+      boundary: 1.5 * a / b
+    };
+  }
+
+  function drawScene(ctx, canvas, particleX = null) {
+
+    const W = canvas.width;
+    const H = canvas.height;
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#0b1728";
+    ctx.fillRect(0, 0, W, H);
+
+    const p = parameters();
+
+    const xmin = -1.5;
+    const xmax = Math.max(2.6, p.boundary + 0.5);
+
+    const values = [];
+
+    for (let i = 0; i <= 500; i++) {
+      const xx = xmin + (xmax - xmin) * i / 500;
+      values.push(potential(xx));
+    }
+
+    const ymin = Math.min(...values) - 0.15;
+    const ymax = Math.max(...values) + 0.15;
+
+    const left = 65;
+    const right = W - 35;
+    const top = 30;
+    const bottom = H - 55;
+
+    function sx(xx) {
+      return left + (xx - xmin) /
+        (xmax - xmin) * (right - left);
+    }
+
+    function sy(yy) {
+      return bottom - (yy - ymin) /
+        (ymax - ymin) * (bottom - top);
+    }
+
+    // Grid
+    ctx.strokeStyle = "#243852";
+    ctx.lineWidth = 1;
+
+    for (let i = 0; i <= 6; i++) {
+      const yy = top + (bottom - top) * i / 6;
+
+      ctx.beginPath();
+      ctx.moveTo(left, yy);
+      ctx.lineTo(right, yy);
+      ctx.stroke();
+    }
+
+    // Potential curve
+    ctx.beginPath();
+
+    for (let i = 0; i <= 500; i++) {
+      const xx = xmin + (xmax - xmin) * i / 500;
+      const yy = potential(xx);
+
+      if (i === 0) {
+        ctx.moveTo(sx(xx), sy(yy));
+      } else {
+        ctx.lineTo(sx(xx), sy(yy));
+      }
+    }
+
+    ctx.strokeStyle = "#67e8f9";
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Barrier position
+    ctx.setLineDash([7, 6]);
+    ctx.strokeStyle = "#fbbf24";
+    ctx.beginPath();
+    ctx.moveTo(sx(p.barrier), top);
+    ctx.lineTo(sx(p.barrier), bottom);
+    ctx.stroke();
+
+    // Absorbing boundary
+    ctx.strokeStyle = "#fb7185";
+    ctx.beginPath();
+    ctx.moveTo(sx(p.boundary), top);
+    ctx.lineTo(sx(p.boundary), bottom);
+    ctx.stroke();
+
+    ctx.setLineDash([]);
+
+    // Particle
+    if (particleX !== null) {
+
+      const px = Math.max(
+        xmin, Math.min(xmax, particleX)
+      );
+
+      const py = potential(px);
+
+      ctx.beginPath();
+      ctx.arc(sx(px), sy(py), 9, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffffff";
+      ctx.shadowColor = "#67e8f9";
+      ctx.shadowBlur = 16;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+
+    // Labels
+    ctx.fillStyle = "#e6eef9";
+    ctx.font = "15px sans-serif";
+
+    ctx.fillText("U(x)", 18, 28);
+    ctx.fillText("Position x", W / 2 - 35, H - 12);
+
+    ctx.fillStyle = "#fbbf24";
+    ctx.fillText(
+      "Barrier",
+      Math.min(sx(p.barrier) + 8, W - 90),
+      50
+    );
+
+    ctx.fillStyle = "#fb7185";
+    ctx.fillText(
+      "Escape boundary",
+      Math.min(sx(p.boundary) + 8, W - 155),
+      78
+    );
+  }
+
+  function updateStatistics() {
+
+    const p = parameters();
+
+    document.getElementById(
+      "potential-a-value"
+    ).textContent = a.toFixed(2);
+
+    document.getElementById(
+      "potential-b-value"
+    ).textContent = b.toFixed(2);
+
+    document.getElementById(
+      "langevin-temp-value"
+    ).textContent = T.toFixed(2);
+
+    document.getElementById(
+      "barrier-position"
+    ).textContent = p.barrier.toFixed(3);
+
+    document.getElementById(
+      "barrier-height"
+    ).textContent = p.height.toFixed(4);
+
+    document.getElementById(
+      "absorbing-boundary"
+    ).textContent = p.boundary.toFixed(3);
+
+    document.getElementById(
+      "langevin-time"
+    ).textContent = time.toFixed(2);
+
+    document.getElementById(
+      "langevin-position"
+    ).textContent = x.toFixed(3);
+
+    document.getElementById(
+      "langevin-status"
+    ).textContent = escaped
+      ? "Escaped"
+      : running ? "Running" : "Ready";
+  }
+
+  function drawAll() {
+    drawScene(pctx, potentialCanvas);
+    drawScene(lctx, langevinCanvas, x);
+    updateStatistics();
+  }
+
+  function reset() {
+
+    running = false;
+    escaped = false;
+
+    if (animationId !== null) {
+      cancelAnimationFrame(animationId);
+      animationId = null;
+    }
+
+    x = 0;
+    time = 0;
+
+    startButton.textContent = "Start Simulation";
+
+    drawAll();
+  }
+
+  function advance() {
+
+    const stepsPerFrame = 10;
+    const L = parameters().boundary;
+
+    for (let i = 0; i < stepsPerFrame; i++) {
+
+      const drift = -a * x + b * x * x;
+
+      const noise = Math.sqrt(2 * T * dt) *
+                    randomNormal();
+
+      x += drift * dt + noise;
+      time += dt;
+
+      if (x >= L) {
+        x = L;
+        escaped = true;
+        running = false;
+        break;
+      }
+    }
+
+    drawAll();
+
+    if (running) {
+      animationId = requestAnimationFrame(advance);
+    } else {
+      animationId = null;
+      startButton.textContent = escaped
+        ? "Run Again"
+        : "Resume";
+    }
+  }
+
+  startButton.addEventListener("click", function () {
+
+    if (escaped) {
+      reset();
+    }
+
+    if (running) {
+      running = false;
+      startButton.textContent = "Resume";
+      return;
+    }
+
+    running = true;
+    startButton.textContent = "Pause";
+
+    animationId = requestAnimationFrame(advance);
+  });
+
+  resetButton.addEventListener("click", reset);
+
+  aSlider.addEventListener("input", function () {
+    a = Number(aSlider.value);
+    reset();
+  });
+
+  bSlider.addEventListener("input", function () {
+    b = Number(bSlider.value);
+    reset();
+  });
+
+  tempSlider.addEventListener("input", function () {
+    T = Number(tempSlider.value);
+    reset();
+  });
+
+  drawAll();
+
+})();
+</script>
+
+<script>
+(function () {
+
+  const temperatures = [0.075, 0.10, 0.15, 0.20];
+
+  const simulation = [65.19, 36.41, 19.64, 13.43];
+
+  const standardErrors = [0.63, 0.34, 0.18, 0.12];
+
+  const exact = [64.67, 36.26, 19.12, 13.15];
+
+  const a = 1;
+  const b = 1;
+  const gamma = 1;
+
+  const barrier = Math.pow(a, 3) / (6 * b * b);
+
+  const kramersRates = temperatures.map(T =>
+    a / (2 * Math.PI * gamma) *
+    Math.exp(-barrier / T)
+  );
+
+  const kramersMFPT = kramersRates.map(k => 1 / k);
+
+  const simulationRates = simulation.map(t => 1 / t);
+
+  const exactRates = exact.map(t => 1 / t);
+
+  const simulationRateErrors = simulation.map((t, i) =>
+    standardErrors[i] / (t * t)
+  );
+
+  const colors = {
+    simulation: "#67e8f9",
+    exact: "#a78bfa",
+    kramers: "#fbbf24"
+  };
+
+  function trace(name, y, color, errors = null) {
+
+    const result = {
+      x: temperatures,
+      y: y,
+      type: "scatter",
+      mode: "lines+markers",
+      name: name,
+      line: {
+        color: color,
+        width: 3
+      },
+      marker: {
+        size: 9
+      }
+    };
+
+    if (errors) {
+      result.error_y = {
+        type: "data",
+        array: errors,
+        visible: true,
+        color: color,
+        thickness: 1.5
+      };
+    }
+
+    return result;
+  }
+
+  function layout(title, yTitle) {
+    return {
+      title: {
+        text: title,
+        font: { size: 18 }
+      },
+
+      paper_bgcolor: "#14243a",
+      plot_bgcolor: "#14243a",
+      font: { color: "#e6eef9" },
+
+      margin: {
+        l: 70,
+        r: 25,
+        t: 65,
+        b: 75
+      },
+
+      xaxis: {
+        title: "Temperature T",
+        gridcolor: "#30435d"
+      },
+
+      yaxis: {
+        title: yTitle,
+        gridcolor: "#30435d"
+      },
+
+      legend: {
+        orientation: "h",
+        y: -0.35
+      }
+    };
+  }
+
+  const config = {
+    responsive: true,
+    displaylogo: false
+  };
+
+  Plotly.newPlot(
+    "mfpt-comparison-chart",
+    [
+      trace(
+        "Simulation",
+        simulation,
+        colors.simulation,
+        standardErrors
+      ),
+      trace(
+        "Exact Integral",
+        exact,
+        colors.exact
+      ),
+      trace(
+        "Kramers Approximation",
+        kramersMFPT,
+        colors.kramers
+      )
+    ],
+    layout(
+      "Mean First-Passage Time",
+      "MFPT"
+    ),
+    config
+  );
+
+  Plotly.newPlot(
+    "rate-comparison-chart",
+    [
+      trace(
+        "Simulation",
+        simulationRates,
+        colors.simulation,
+        simulationRateErrors
+      ),
+      trace(
+        "Exact Integral",
+        exactRates,
+        colors.exact
+      ),
+      trace(
+        "Kramers Approximation",
+        kramersRates,
+        colors.kramers
+      )
+    ],
+    layout(
+      "First-Passage Escape Rate",
+      "Rate"
+    ),
+    config
+  );
+
+  const tbody = document.getElementById(
+    "theory-error-table"
+  );
+
+  temperatures.forEach((T, i) => {
+
+    const difference =
+      Math.abs(simulation[i] - exact[i]) /
+      exact[i] * 100;
+
+    const row = document.createElement("tr");
+
+    const values = [
+      T.toFixed(3),
+      simulation[i].toFixed(2) +
+        " ± " + standardErrors[i].toFixed(2),
+      exact[i].toFixed(2),
+      difference.toFixed(2) + "%"
+    ];
+
+    values.forEach(value => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.appendChild(cell);
+    });
+
+    tbody.appendChild(row);
+
+  });
+
+})();
+</script>
 
 </body>
 </html>

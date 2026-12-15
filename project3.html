@@ -332,6 +332,7 @@
     <a href="#deep-analysis">Scientific Analysis</a>
     <a href="#generative-comparison">Model Comparison</a>
     <a href="#quantitative-analysis">Quantitative Results</a>
+    <a href="#conclusion">Conclusion</a>
   </nav>
 
   <main>
@@ -1236,6 +1237,83 @@
       </p>
 
     </section>
+
+<section id="conclusion">
+
+  <h2>Conclusion</h2>
+
+  <div class="panel">
+
+    <h3>Can Generative AI Learn Collective Fluctuations?</h3>
+
+    <p>
+      This project investigated whether a conditional
+      variational autoencoder (CVAE) could reproduce
+      temperature-dependent displacement statistics
+      and spatial correlations in a synthetic
+      two-dimensional crystal lattice.
+    </p>
+
+    <p>
+      The results demonstrate that the CVAE can learn
+      important features of the reference distribution,
+      but reproducing the magnitude of fluctuations
+      is considerably easier than capturing their
+      collective spatial structure.
+    </p>
+
+    <p>
+      At T = 2, the CVAE achieved a mean squared
+      displacement of 0.484 compared with the
+      reference value of 0.490, a relative difference
+      of approximately 1.2%. However, its nearest-neighbor
+      correlation was 0.483 compared with 0.770 for
+      the reference, indicating a substantial
+      underestimate of spatial dependence.
+    </p>
+
+    <p>
+      The independent Gaussian baseline reproduced
+      fluctuation magnitude but failed to capture
+      neighboring correlations. This comparison
+      highlights why matching a single observable
+      is insufficient to validate a generative
+      model of collective behavior.
+    </p>
+
+    <p>
+      The CVAE also exhibited limitations at low
+      temperature and during extrapolation beyond
+      the training range. At T = 0.1, its MSD was
+      approximately 7.5 times the reference value.
+      At T = 5, it underestimated neighbor correlation
+      by approximately 56%.
+    </p>
+
+    <h3>Final Takeaway</h3>
+
+    <p>
+      Generative AI can capture aspects of spatially
+      correlated fluctuations, but accurate reproduction
+      of average displacement statistics does not
+      guarantee accurate modeling of collective
+      structure. Reliable physics-oriented generative
+      modeling requires evaluation across multiple
+      physically meaningful observables and
+      temperature regimes.
+    </p>
+
+    <p>
+      Because this study uses synthetic static
+      configurations rather than interacting-particle
+      dynamics, its conclusions concern statistical
+      learning of displacement fields, not real
+      crystal dynamics or material behavior.
+    </p>
+
+  </div>
+
+</section>
 
     <section id="files">
 

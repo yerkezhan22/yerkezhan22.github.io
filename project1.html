@@ -670,13 +670,18 @@ footer {
     \]
   </div>
 
-  <p>
-    The acceleration is obtained from the
-    thrust command and the fluid-relative
-    drag force. We will evaluate numerical
-    stability by comparing trajectories
-    obtained with different time steps.
-  </p>
+  
+<p>
+  The acceleration is computed from the applied
+  thrust and fluid-relative drag. Velocity is
+  updated first, followed by position using
+  the updated velocity.
+
+  The reference implementation uses a fixed
+  time step of 0.05 s. A systematic time-step
+  convergence study has not been reported
+  in the present results.
+</p>
 
   <h3>Reference Parameters</h3>
 
@@ -720,11 +725,18 @@ footer {
   </p>
 
   <h3>Action Space</h3>
-  <p>
-    The agent will select a three-dimensional
-    thrust command subject to a maximum
-    allowable force magnitude.
-  </p>
+  
+<p>
+  The controller outputs a three-dimensional
+  thrust command. The physical simulation
+  constrains the applied thrust magnitude
+  to the maximum allowable force.
+
+  The exact action scaling and PPO policy
+  configuration are implementation details
+  that should be documented alongside
+  the training code.
+</p>
 
   <h3>Reward Design</h3>
   <p>
@@ -753,11 +765,20 @@ footer {
     success conditions.
   </p>
 
-  <p>
-    The reward weights and training algorithm
-    will be specified before training and
-    documented alongside the results.
-  </p>
+  
+<p>
+  Proximal Policy Optimization (PPO) was used
+  for policy training. The initial policy was
+  trained for 100,000 environment steps and
+  subsequently fine-tuned to 200,000 total steps.
+
+  The reward expression above describes the
+  intended balance between navigation progress,
+  control effort, and arrival. Its exact
+  implementation and coefficients should be
+  verified against the training script.
+</p>
+
 
   <h3>Baseline Controller</h3>
   <p>
@@ -786,13 +807,19 @@ footer {
 <section id="experiments">
   <h2>07. Experimental Design</h2>
 
-  <p>
-    The investigation will compare navigation
-    strategies under controlled physical
-    conditions. Each experiment will use
-    clearly defined initial states,
-    current fields, and evaluation criteria.
-  </p>
+ 
+<p>
+  Three sets of computational experiments were
+  conducted to investigate classical navigation,
+  initial reinforcement learning performance,
+  and the effects of additional PPO training.
+
+  The experiments use a simplified three-dimensional
+  vehicle model with prescribed ocean currents.
+  The PPO evaluations include eight held-out
+  current configurations.
+</p>
+
 
   
 <h3>Experiment A — Classical Navigation Baselines</h3>
@@ -841,12 +868,17 @@ affects navigation reliability, arrival time, and control effort.
 <section id="results">
   <h2>08. Results & Visualizations</h2>
 
-  <p>
-    This section will present the outcomes
-    of the numerical experiments, including
-    quantitative comparisons and
-    interactive visualizations.
-  </p>
+ 
+<p>
+  This section presents the completed numerical
+  experiments, from classical navigation baselines
+  to PPO training and fine-tuning.
+
+  We compare navigation success, arrival time,
+  final distance to the target, and integrated
+  squared thrust under controlled ocean-current
+  conditions.
+</p>
 
   
 <h3>Experiment A — Navigation Under Ocean Currents</h3>
@@ -980,17 +1012,11 @@ affects navigation reliability, arrival time, and control effort.
   </p>
 </div>
 
-  <p class="small">
-    Results will be reported after the simulations
-    and training experiments are completed.
-  </p>
+  
 </section>
 
-<section id="discussion">
-
-
-
 <!-- EXPERIMENT B -->
+
 <h3>Experiment B — Reinforcement Learning vs Classical Control</h3>
 
 <p>
@@ -1215,8 +1241,11 @@ numerical physics simulation.
   </p>
 </div>
   
-  <h2>09. Discussion & Limitations</h2>
 
+</section>
+
+<section id="discussion">
+  <h2>09. Discussion </h2>
   
 <h3>Interpretation of the Results</h3>
 
@@ -1261,28 +1290,30 @@ The reward function, training duration, and physical
 constraints all influence the behavior learned by PPO.
 </p>
 
-<h3>Limitations and Future Work</h3>
+<h3>Interpretation of Evaluation Metrics</h3>
 
 <p>
-Several limitations should be considered. The experiments
-used a simplified point-mass robot model with linear drag,
-a synthetic ocean current field, eight held-out test
-conditions, and a single PPO training seed. These results
-therefore provide a controlled computational comparison,
-rather than a validated prediction of real underwater
-vehicle performance.
+  The reported success rates correspond to eight
+  held-out current configurations. Consequently,
+  100% success means successful navigation in
+  all eight evaluated cases, not guaranteed
+  success in arbitrary ocean conditions.
 </p>
 
 <p>
-Future investigations could evaluate multiple training
-seeds, larger test sets, stochastic disturbances, sensor
-noise, obstacles, and more realistic hydrodynamic forces.
-A systematic reward-function study could also examine
-whether PPO can retain its navigation performance while
-reducing control effort.
+  Mean arrival times are calculated only over
+  successful episodes. This is important when
+  comparing the initial PPO policy, which
+  succeeded in one of eight trials, with
+  fine-tuned PPO and PD control.
 </p>
 
-</section>
+<p>
+  The integrated squared-thrust metric provides
+  a consistent proxy for control effort, but
+  does not directly measure propulsion energy
+  or battery consumption.
+</p>
 
 <section id="conclusion">
   <h2>10. Conclusions</h2>

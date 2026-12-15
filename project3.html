@@ -195,6 +195,114 @@
   }
 }
 
+.comparison-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-bottom: 25px;
+}
+
+.comparison-controls label {
+  color: #e6eef9;
+  font-weight: 500;
+}
+
+.comparison-controls input {
+  width: 180px;
+  accent-color: #67e8f9;
+}
+
+.comparison-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+  margin: 25px 0;
+}
+
+.comparison-grid > div {
+  min-width: 0;
+  text-align: center;
+}
+
+.comparison-grid h3 {
+  color: #67e8f9;
+  font-size: 16px;
+  margin-bottom: 12px;
+}
+
+.comparison-grid canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #0b1728;
+  border: 1px solid #30435d;
+  border-radius: 12px;
+}
+
+#comparison-next,
+#comparison-play {
+  padding: 10px 16px;
+  background: #163653;
+  color: #e6eef9;
+  border: 1px solid #67e8f9;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+#comparison-next:hover,
+#comparison-play:hover {
+  background: #235477;
+}
+
+.comparison-note {
+  font-size: 13px;
+  color: #a5b6cd;
+  margin-top: 20px;
+}
+
+@media (max-width: 750px) {
+  .comparison-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .comparison-grid canvas {
+    max-width: 360px;
+    margin: auto;
+  }
+}
+
+.scientific-chart {
+  width: 100%;
+  height: 390px;
+  margin: 22px 0;
+}
+
+#quantitative-analysis .panel {
+  margin: 18px 0 28px;
+}
+
+#quantitative-analysis h3 {
+  margin-top: 32px;
+}
+
+#live-crystal-metrics {
+  font-size: 14px;
+}
+
+#live-crystal-metrics td,
+#live-crystal-metrics th {
+  padding: 10px;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .scientific-chart {
+    height: 340px;
+  }
+}
+
   </style>
 </head>
 
@@ -222,6 +330,8 @@
     <a href="#limits">Limitations</a>
     <a href="#files">Files</a>
     <a href="#deep-analysis">Scientific Analysis</a>
+    <a href="#generative-comparison">Model Comparison</a>
+    <a href="#quantitative-analysis">Quantitative Results</a>
   </nav>
 
   <main>
@@ -692,6 +802,371 @@
 
 </section>
 
+<section id="generative-comparison">
+
+  <h2>Interactive Generative Model Comparison</h2>
+
+  <p>
+    Explore independently generated crystal configurations
+    from the synthetic reference distribution, the trained
+    CVAE, and the independent Gaussian baseline.
+  </p>
+
+  <div class="panel">
+
+    <div class="comparison-controls">
+
+      <label for="comparison-temp">
+        Temperature:
+        <strong id="comparison-temp-label">2.0</strong>
+      </label>
+
+      <input
+        id="comparison-temp"
+        type="range"
+        min="0"
+        max="6"
+        step="1"
+        value="3"
+      >
+
+      <button id="comparison-next" type="button">
+        Generate New Samples
+      </button>
+
+      <button id="comparison-play" type="button">
+        Play
+      </button>
+
+    </div>
+
+    <div class="comparison-grid">
+
+      <div>
+        <h3>Reference</h3>
+        <canvas
+          id="reference-canvas"
+          width="320"
+          height="320">
+        </canvas>
+      </div>
+
+      <div>
+        <h3>Trained CVAE</h3>
+        <canvas
+          id="cvae-canvas"
+          width="320"
+          height="320">
+        </canvas>
+      </div>
+
+      <div>
+        <h3>Gaussian Baseline</h3>
+        <canvas
+          id="gaussian-canvas"
+          width="320"
+          height="320">
+        </canvas>
+      </div>
+
+    </div>
+
+<h3>Live Configuration Metrics</h3>
+
+<p>
+  Metrics below are calculated from the currently
+  displayed configurations. Individual samples may
+  differ from the averages reported in the study.
+</p>
+
+<div style="overflow-x:auto;">
+  <table id="live-crystal-metrics">
+    <thead>
+      <tr>
+        <th>Model</th>
+        <th>MSD</th>
+        <th>Neighbor Correlation</th>
+        <th>Translational Order</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Reference</td>
+        <td id="live-ref-msd">—</td>
+        <td id="live-ref-corr">—</td>
+        <td id="live-ref-order">—</td>
+      </tr>
+      <tr>
+        <td>CVAE</td>
+        <td id="live-cvae-msd">—</td>
+        <td id="live-cvae-corr">—</td>
+        <td id="live-cvae-order">—</td>
+      </tr>
+      <tr>
+        <td>Gaussian</td>
+        <td id="live-gaussian-msd">—</td>
+        <td id="live-gaussian-corr">—</td>
+        <td id="live-gaussian-order">—</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+    <p id="comparison-status">
+      Loading exported configurations...
+    </p>
+
+    <p class="comparison-note">
+      These are independently generated, precomputed
+      configurations. Playback displays successive
+      snapshots, not molecular dynamics trajectories.
+      The CVAE configurations were generated using
+      the saved trained model weights.
+    </p>
+
+  </div>
+
+</section>
+
+<section id="quantitative-analysis">
+
+  <h2>Quantitative Results Dashboard</h2>
+
+  <p>
+    The dashboard compares three physical observables:
+    mean squared displacement (MSD), nearest-neighbor
+    displacement correlation, and translational order.
+    Results are loaded directly from the exported
+    evaluation table, rather than manually approximated.
+  </p>
+
+  <div class="panel">
+
+    <h3>Physical Observables vs Temperature</h3>
+
+    <p>
+      The shaded region indicates temperatures beyond
+      the CVAE training range (T > 4).
+    </p>
+
+    <div id="crystal-msd-chart"
+         class="scientific-chart"></div>
+
+    <div id="crystal-correlation-chart"
+         class="scientific-chart"></div>
+
+    <div id="crystal-order-chart"
+         class="scientific-chart"></div>
+
+    <p id="crystal-dashboard-status">
+      Loading scientific results...
+    </p>
+
+  </div>
+
+  <h3>Detailed Results and Discussion</h3>
+
+  <h3>1. Learning Fluctuation Magnitude</h3>
+
+  <p>
+    Mean squared displacement measures the average
+    magnitude of particle fluctuations around their
+    reference lattice sites.
+  </p>
+
+  <div class="panel">
+    <p>
+      The reference generator was constructed to satisfy
+      MSD = 0.245T. This linear temperature dependence
+      is therefore a property imposed by the synthetic
+      dataset, not a physical relationship discovered
+      by the CVAE.
+    </p>
+
+    <p>
+      At T = 2, the reference MSD is 0.490 and the CVAE
+      predicts 0.484, corresponding to a relative
+      difference of approximately 1.22%.
+      The independent Gaussian baseline gives 0.492.
+    </p>
+
+    <p>
+      Consequently, MSD agreement alone cannot
+      demonstrate learning of collective motion.
+      The Gaussian baseline achieves similar accuracy
+      because its variance is supplied analytically.
+    </p>
+  </div>
+
+  <h3>2. Learning Spatial Correlations</h3>
+
+  <p>
+    Spatial correlations provide a more demanding
+    measure of whether the model has learned collective
+    structure across lattice sites.
+  </p>
+
+  <div class="panel">
+    <p>
+      At T = 2, the reference nearest-neighbor
+      correlation is 0.770, compared with 0.483
+      for the CVAE and approximately zero for
+      the independent Gaussian baseline.
+    </p>
+
+    <p>
+      The CVAE underestimates the reference correlation
+      by approximately 37.3%, but still captures
+      substantial spatial dependence absent from
+      the independent baseline.
+    </p>
+
+    <p>
+      In the accompanying Python implementation,
+      neighbor correlation is calculated along one
+      lattice direction using periodic indexing.
+      It is not an average over both lattice directions.
+    </p>
+  </div>
+
+  <h3>3. Translational Order</h3>
+
+  <p>
+    Translational order is evaluated using complex
+    phase factors derived from displaced lattice
+    positions. The observable summarizes the
+    coherence of positions relative to the
+    underlying periodic lattice.
+  </p>
+
+  <div class="panel">
+    <p>
+      The temperature dependence of translational
+      order provides an additional check beyond MSD
+      and neighbor correlation. Agreement in one
+      observable does not guarantee agreement
+      in another.
+    </p>
+
+    <p>
+      Because the dataset contains synthetic static
+      snapshots rather than interacting atoms,
+      changes in this observable must not be
+      interpreted as evidence of a physical
+      melting transition.
+    </p>
+  </div>
+
+  <h3>4. Low-Temperature Failure</h3>
+
+  <p>
+    At T = 0.1, the reference MSD is 0.0245,
+    whereas the CVAE produces 0.184.
+    The generated MSD is approximately 7.51
+    times the reference value.
+  </p>
+
+  <p>
+    This demonstrates that performance can deteriorate
+    substantially even inside the nominal training
+    temperature interval. Possible explanations
+    include limited representation of small-amplitude
+    fluctuations and the influence of the probabilistic
+    decoder variance. These are hypotheses rather
+    than established causes.
+  </p>
+
+  <h3>5. Generalization Beyond Training</h3>
+
+  <p>
+    The CVAE was trained at temperatures between
+    0.1 and 4.0. Evaluation at T = 5 therefore
+    probes extrapolation.
+  </p>
+
+  <div class="panel">
+    <p>
+      At T = 5, the reference MSD is 1.225
+      and the CVAE predicts 1.315, an
+      overestimate of approximately 7.35%.
+    </p>
+
+    <p>
+      The reference neighbor correlation is 0.775,
+      while the CVAE gives 0.339, an underestimate
+      of approximately 56.3%.
+    </p>
+
+    <p>
+      These results suggest that extrapolation of
+      fluctuation magnitude is more successful than
+      extrapolation of spatial correlation. However,
+      a single temperature outside the training
+      interval cannot establish general extrapolation
+      reliability.
+    </p>
+  </div>
+
+  <h3>6. Scientific Interpretation</h3>
+
+  <p>
+    The strongest finding is the distinction between
+    matching marginal fluctuation statistics and
+    learning collective spatial structure.
+  </p>
+
+  <p>
+    The CVAE reproduces some statistical properties
+    of the reference distribution and captures
+    spatial correlations unavailable to an independent
+    Gaussian baseline. Nevertheless, it systematically
+    underestimates neighbor correlation at the
+    reported comparison temperatures.
+  </p>
+
+  <p>
+    The reference data are synthetic, normalized
+    Gaussian random fields. No atomic interaction
+    potential, molecular dynamics trajectory,
+    or experimentally measured material property
+    is used. The results therefore demonstrate
+    statistical generative modeling rather than
+    a validated physical crystal simulator.
+  </p>
+
+  <h3>7. Future Research Directions</h3>
+
+  <div class="panel">
+    <ul>
+      <li>
+        Train multiple independently initialized CVAEs
+        to quantify variation across training runs.
+      </li>
+      <li>
+        Evaluate both horizontal and vertical
+        nearest-neighbor correlations.
+      </li>
+      <li>
+        Compare against spatially correlated
+        Gaussian baselines.
+      </li>
+      <li>
+        Test held-out temperature intervals,
+        rather than only random configuration splits.
+      </li>
+      <li>
+        Investigate improved low-temperature
+        modeling and decoder variance calibration.
+      </li>
+      <li>
+        Extend the study to interacting-particle
+        simulations with physically defined energies.
+      </li>
+    </ul>
+  </div>
+
+</section>
+
     <section id="limits">
 
 <section id="interactive-lattice">
@@ -1031,6 +1506,416 @@
 
   selector.addEventListener("change", updateChart);
   updateChart();
+})();
+</script>
+
+<script>
+(async function () {
+
+  const temperatures = [
+    "0.1", "0.5", "1.0", "2.0",
+    "3.0", "4.0", "5.0"
+  ];
+
+  const slider = document.getElementById("comparison-temp");
+  const label = document.getElementById("comparison-temp-label");
+  const next = document.getElementById("comparison-next");
+  const play = document.getElementById("comparison-play");
+  const status = document.getElementById("comparison-status");
+
+  if (!slider || !label || !next || !play || !status) return;
+
+  let dataset;
+  let sampleIndex = 0;
+  let timer = null;
+
+  const canvases = {
+    reference: document.getElementById("reference-canvas"),
+    cvae: document.getElementById("cvae-canvas"),
+    gaussian: document.getElementById("gaussian-canvas")
+  };
+
+  function drawLattice(canvas, displacements) {
+
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width;
+    const H = canvas.height;
+
+    ctx.clearRect(0, 0, W, H);
+
+    ctx.fillStyle = "#0b1728";
+    ctx.fillRect(0, 0, W, H);
+
+    const spacing = 27;
+    const start = 38;
+    const scale = 13;
+
+    for (let row = 0; row < 10; row++) {
+
+      for (let col = 0; col < 10; col++) {
+
+        const i = row * 10 + col;
+        const displacement = displacements[i];
+
+        const x0 = start + col * spacing;
+        const y0 = start + row * spacing;
+
+        const x = x0 + displacement[0] * scale;
+        const y = y0 + displacement[1] * scale;
+
+        // Displacement vector
+        ctx.beginPath();
+        ctx.moveTo(x0, y0);
+        ctx.lineTo(x, y);
+        ctx.strokeStyle = "rgba(251,191,36,0.55)";
+        ctx.lineWidth = 1.3;
+        ctx.stroke();
+
+        // Original lattice position
+        ctx.beginPath();
+        ctx.arc(x0, y0, 2, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(255,255,255,0.25)";
+        ctx.fill();
+
+        // Displaced particle
+        ctx.beginPath();
+        ctx.arc(x, y, 3.6, 0, Math.PI * 2);
+        ctx.fillStyle = "#67e8f9";
+        ctx.fill();
+
+      }
+    }
+  }
+
+function calculateMetrics(displacements) {
+  const N = 10;
+  const count = N * N;
+
+  let squaredSum = 0;
+  let neighborSum = 0;
+  let orderXRe = 0;
+  let orderXIm = 0;
+  let orderYRe = 0;
+  let orderYIm = 0;
+
+  for (let row = 0; row < N; row++) {
+    for (let col = 0; col < N; col++) {
+      const i = row * N + col;
+      const next = row * N + ((col + 1) % N);
+
+      const [ux, uy] = displacements[i];
+      const [vx, vy] = displacements[next];
+
+      squaredSum += ux * ux + uy * uy;
+      neighborSum += ux * vx + uy * vy;
+
+      const angleX = 2 * Math.PI * ux;
+      const angleY = 2 * Math.PI * uy;
+
+      orderXRe += Math.cos(angleX);
+      orderXIm += Math.sin(angleX);
+      orderYRe += Math.cos(angleY);
+      orderYIm += Math.sin(angleY);
+    }
+  }
+
+  const msd = squaredSum / count;
+  const correlation = squaredSum > 0
+    ? neighborSum / squaredSum
+    : 0;
+
+  const orderX = Math.hypot(orderXRe, orderXIm) / count;
+  const orderY = Math.hypot(orderYRe, orderYIm) / count;
+
+  return {
+    msd,
+    correlation,
+    order: (orderX + orderY) / 2
+  };
+}
+
+function updateLiveMetrics(method, displacements) {
+  const metrics = calculateMetrics(displacements);
+
+  const prefix = method === "reference"
+    ? "ref"
+    : method;
+
+  document.getElementById(
+    "live-" + prefix + "-msd"
+  ).textContent = metrics.msd.toFixed(4);
+
+  document.getElementById(
+    "live-" + prefix + "-corr"
+  ).textContent = metrics.correlation.toFixed(4);
+
+  document.getElementById(
+    "live-" + prefix + "-order"
+  ).textContent = metrics.order.toFixed(4);
+}
+
+  function render() {
+
+    const T = temperatures[Number(slider.value)];
+    label.textContent = T;
+
+    const records = dataset.temperatures[T];
+
+    if (!records) {
+      status.textContent =
+        "No data available for T = " + T;
+      return;
+    }
+
+    const count = records.reference.length;
+    sampleIndex %= count;
+
+    for (const method of [
+      "reference", "cvae", "gaussian"
+    ]) {
+
+      drawLattice(
+        canvases[method],
+        records[method][sampleIndex]
+      );
+updateLiveMetrics(
+  method,
+  records[method][sampleIndex]
+);
+    }
+
+    status.textContent =
+      "T = " + T +
+      " | Independent sample " + (sampleIndex + 1) +
+      " of " + count +
+      (Number(T) > 4
+        ? " | Outside training range"
+        : "");
+
+  }
+
+  function stopPlayback() {
+
+    if (timer !== null) {
+      clearInterval(timer);
+      timer = null;
+    }
+
+    play.textContent = "Play";
+  }
+
+  slider.addEventListener("input", () => {
+    sampleIndex = 0;
+    render();
+  });
+
+  next.addEventListener("click", () => {
+    sampleIndex++;
+    render();
+  });
+
+  play.addEventListener("click", () => {
+
+    if (timer !== null) {
+      stopPlayback();
+      return;
+    }
+
+    play.textContent = "Pause";
+
+    timer = setInterval(() => {
+      sampleIndex++;
+      render();
+    }, 650);
+
+  });
+
+  try {
+
+    const response = await fetch("crystal-samples.json");
+
+    if (!response.ok) {
+      throw new Error("HTTP " + response.status);
+    }
+
+    dataset = await response.json();
+
+    render();
+
+  } catch (error) {
+
+    status.textContent =
+      "Could not load crystal-samples.json: " +
+      error.message;
+
+    next.disabled = true;
+    play.disabled = true;
+
+  }
+
+})();
+</script>
+
+<script>
+(async function () {
+
+  const status = document.getElementById(
+    "crystal-dashboard-status"
+  );
+
+  if (!status) return;
+
+  try {
+    if (typeof Plotly === "undefined") {
+      throw new Error("Plotly library is not loaded");
+    }
+
+    const response = await fetch("crystal-results.csv");
+
+    if (!response.ok) {
+      throw new Error("HTTP " + response.status);
+    }
+
+    const csv = await response.text();
+    const lines = csv.trim().split(/\r?\n/);
+    const headers = lines[0].split(",");
+
+    const data = lines.slice(1).map(line => {
+      const values = line.split(",");
+      const row = {};
+
+      headers.forEach((header, index) => {
+        row[header.trim()] = values[index].trim();
+      });
+
+      return {
+        temperature: Number(row.temperature),
+        method: row.method,
+        msd: Number(row.msd),
+        correlation: Number(row.correlation),
+        order: Number(row.order)
+      };
+    });
+
+    const methods = [
+      {
+        name: "Reference",
+        color: "#67e8f9"
+      },
+      {
+        name: "CVAE",
+        color: "#a78bfa"
+      },
+      {
+        name: "Independent baseline",
+        color: "#fbbf24"
+      }
+    ];
+
+    function createChart(elementId, metric, title, yLabel) {
+
+      const traces = methods.map(method => {
+
+        const rows = data
+          .filter(row => row.method === method.name)
+          .sort((a, b) => a.temperature - b.temperature);
+
+        return {
+          x: rows.map(row => row.temperature),
+          y: rows.map(row => row[metric]),
+          type: "scatter",
+          mode: "lines+markers",
+          name: method.name,
+          line: {
+            color: method.color,
+            width: 3
+          },
+          marker: {
+            size: 8
+          }
+        };
+      });
+
+      Plotly.newPlot(elementId, traces, {
+        title: {
+          text: title,
+          font: { size: 17 }
+        },
+
+        paper_bgcolor: "#14243a",
+        plot_bgcolor: "#14243a",
+        font: { color: "#e6eef9" },
+
+        margin: {
+          l: 65,
+          r: 20,
+          t: 65,
+          b: 65
+        },
+
+        xaxis: {
+          title: "Temperature T",
+          gridcolor: "#30435d"
+        },
+
+        yaxis: {
+          title: yLabel,
+          gridcolor: "#30435d"
+        },
+
+        legend: {
+          orientation: "h",
+          y: -0.35
+        },
+
+        shapes: [{
+          type: "rect",
+          xref: "x",
+          yref: "paper",
+          x0: 4,
+          x1: 5,
+          y0: 0,
+          y1: 1,
+          fillcolor: "rgba(150,150,150,0.12)",
+          line: { width: 0 }
+        }]
+
+      }, {
+        responsive: true,
+        displaylogo: false
+      });
+
+    }
+
+    createChart(
+      "crystal-msd-chart",
+      "msd",
+      "Mean Squared Displacement",
+      "MSD"
+    );
+
+    createChart(
+      "crystal-correlation-chart",
+      "correlation",
+      "Nearest-Neighbor Correlation",
+      "Correlation"
+    );
+
+    createChart(
+      "crystal-order-chart",
+      "order",
+      "Translational Order",
+      "Order parameter"
+    );
+
+    status.textContent =
+      "Results loaded from crystal-results.csv.";
+
+  } catch (error) {
+    status.textContent =
+      "Could not load scientific results: " + error.message;
+  }
+
 })();
 </script>
 

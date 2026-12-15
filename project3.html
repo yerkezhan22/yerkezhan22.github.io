@@ -323,17 +323,21 @@
     </div>
   </header>
 
-  <nav>
-    <a href="#question">Question</a>
-    <a href="#method">Methods</a>
-    <a href="#results">Results</a>
-    <a href="#limits">Limitations</a>
-    <a href="#files">Files</a>
-    <a href="#deep-analysis">Scientific Analysis</a>
-    <a href="#generative-comparison">Model Comparison</a>
-    <a href="#quantitative-analysis">Quantitative Results</a>
-    <a href="#conclusion">Conclusion</a>
-  </nav>
+  
+<nav>
+  <a href="#question">Research Question</a>
+  <a href="#method">Methods</a>
+  <a href="#architecture">CVAE Architecture</a>
+  <a href="#results">Results</a>
+  <a href="#deep-analysis">Scientific Analysis</a>
+  <a href="#generative-comparison">Model Comparison</a>
+  <a href="#quantitative-analysis">Quantitative Results</a>
+  <a href="#interactive-lattice">Lattice Explorer</a>
+  <a href="#limits">Limitations</a>
+  <a href="#conclusion">Conclusion</a>
+  <a href="#files">Reproducibility</a>
+</nav>
+
 
   <main>
 
@@ -389,16 +393,20 @@
         variance, but has no spatial correlations.
       </p>
 
-      <p>
-        We evaluate mean squared displacement, the correlation
-        of displacement components between neighboring lattice
-        sites, and translational order. Each displayed point
-        averages 1,000 new configurations. Error bars show
-        standard errors across configurations. T = 5 is
-        outside the training range; these are sampling
-        uncertainties for one trained model, not uncertainty
-        across retraining runs.
-      </p>
+      
+<p>
+  We evaluate mean squared displacement,
+  nearest-neighbor displacement correlation,
+  and translational order using independently
+  generated configurations.
+
+  Each reported temperature point is based
+  on 1,000 configurations. The displayed
+  dashboard compares ensemble-averaged
+  observables, while uncertainty across
+  independent training runs is not quantified.
+</p>
+
 
       <figure>
         <img
@@ -584,52 +592,6 @@
     the amplitude of fluctuations from learning
     spatially collective behavior.
   </p>
-
-  <div class="panel">
-    <h3>Conditional Generative Architecture</h3>
-
-    <div class="cvae-flow">
-      <div class="cvae-node">
-        <strong>Input</strong>
-        <span>10 × 10 lattice</span>
-        <small>200 displacement components</small>
-      </div>
-
-      <div class="cvae-node">
-        <strong>Encoder</strong>
-        <span>Conditional distribution</span>
-        <small>Mean and log variance</small>
-      </div>
-
-      <div class="cvae-node">
-        <strong>Latent Space</strong>
-        <span>16 dimensions</span>
-        <small>Stochastic representation</small>
-      </div>
-
-      <div class="cvae-node">
-        <strong>Decoder</strong>
-        <span>Generated field</span>
-        <small>100 two-dimensional displacements</small>
-      </div>
-    </div>
-
-    <p>
-      Temperature conditions the generative process.
-      During training, the encoder maps a reference
-      configuration to a latent distribution. During
-      generation, the decoder produces a new displacement
-      configuration from a sampled latent variable and
-      the selected temperature.
-    </p>
-
-    <p>
-      The CVAE is trained using a variational objective
-      combining reconstruction accuracy and latent-space
-      regularization. The exact implementation is provided
-      in the accompanying Python script.
-    </p>
-  </div>
 
   <h3>Quantitative Comparison</h3>
 
@@ -1168,9 +1130,9 @@
 
 </section>
 
-    <section id="limits">
-
+    
 <section id="interactive-lattice">
+
   <h2>Interactive Crystal Lattice Explorer</h2>
 
   <p>
@@ -1210,9 +1172,12 @@
     This animation is not sampled from the trained CVAE
     and is not used to calculate the reported results.
   </p>
+
 </section>
 
-      <h2>Interpretation and limitations</h2>
+<section id="limits">
+  <h2>Interpretation and Limitations</h2>
+
 
       <p>
         The reference configurations are smoothed random

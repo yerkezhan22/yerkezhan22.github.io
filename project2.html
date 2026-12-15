@@ -10,6 +10,25 @@
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
 <style>
+  
+.hero-figure {
+  margin: 30px 0;
+}
+
+.hero-figure img {
+  width: 100%;
+  max-height: 430px;
+  object-fit: cover;
+  border-radius: 16px;
+  display: block;
+}
+
+.hero-figure figcaption {
+  margin-top: 10px;
+  font-size: 13px;
+  color: #a7b8cc;
+}
+
 :root {
   --bg: #091321;
   --panel: #14243a;
@@ -294,6 +313,15 @@ footer {
     </div>
 
     <h1>Thermally Activated Escape</h1>
+
+<figure class="hero-figure">
+  <img src="kramers-hero.png"
+       alt="Conceptual visualization of stochastic barrier crossing">
+  <figcaption>
+    Artistic illustration of thermally activated
+    barrier crossing. Not a computed potential.
+  </figcaption>
+</figure>
 
     <p class="lead">
       Effects of Temperature, Barrier Height,

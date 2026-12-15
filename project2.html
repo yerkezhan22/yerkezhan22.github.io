@@ -310,6 +310,7 @@ footer {
   </div>
 </header>
 
+
 <nav>
   <div class="container">
     <a href="index.html">← All Projects</a>
@@ -317,13 +318,14 @@ footer {
     <a href="#model">Physical Model</a>
     <a href="#methods">Methods</a>
     <a href="#theory">Theory</a>
-    <a href="#results">Results</a>
     <a href="#interactive-experiments">Interactive Experiments</a>
+    <a href="#results">Results</a>
     <a href="#theory-comparison">Theory Comparison</a>
     <a href="#discussion">Discussion</a>
     <a href="#conclusions">Conclusions</a>
   </div>
 </nav>
+
 
 <main class="container">
 
@@ -675,14 +677,22 @@ footer {
       </div>
     </div>
 
-    <p class="sim-note">
-      Each run is one stochastic realization using
-      Euler-Maruyama integration with dt = 0.01.
-      The animated display accelerates simulated time.
-      Individual escape times vary between runs and
-      should not be interpreted as the mean first-passage
-      time of an ensemble.
-    </p>
+    
+<p class="sim-note">
+  This interactive visualization shows a single
+  stochastic trajectory generated using the
+  Euler-Maruyama method with dt = 0.01.
+
+  The displayed escape time is a random
+  first-passage time for one realization,
+  not the ensemble-averaged MFPT reported
+  in the numerical experiments.
+
+  Repeated runs may produce substantially
+  different escape times, even when all
+  physical parameters remain unchanged.
+</p>
+
 
   </div>
 
@@ -951,15 +961,34 @@ footer {
 
   <div class="panel">
     <h3>Key Physical Interpretation</h3>
-    <p>
-      Increasing temperature accelerates
-      first-passage escape in the tested
-      metastable potential. The independent
-      continuous-time integral closely
-      tracks the simulated mean passage
-      times, while Kramers theory offers
-      an approximate rate prediction.
-    </p>
+    
+<p>
+  The numerical experiments demonstrate that
+  increasing temperature accelerates first-passage
+  escape from the metastable cubic potential.
+
+  For a = b = 1, the measured mean first-passage
+  time decreases from 65.19 at T = 0.075 to
+  13.43 at T = 0.20, a reduction by a factor
+  of approximately 4.85.
+
+  The continuous-time first-passage integral
+  provides an independent benchmark, with
+  relative differences below 3% across the
+  investigated temperatures.
+
+  This agreement supports the consistency of
+  the numerical results, although finite
+  time-step bias and statistical uncertainty
+  remain relevant.
+
+  The Kramers approximation captures the
+  qualitative dependence on thermal activation,
+  but quantitative deviations are expected
+  because the investigated barriers are not
+  deeply within its asymptotic regime.
+</p>
+
   </div>
 
   <p>
